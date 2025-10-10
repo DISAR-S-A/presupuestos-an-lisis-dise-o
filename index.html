@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Demo Presupuestos – Multi-País</title>
+<title>Demo Presupuestos – Inversiones y Gastos</title>
 
-<!-- Bootstrap & Chart.js -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
@@ -18,11 +17,7 @@
     --bg:#f6f7fb;
   }
   body{background:var(--bg); font-family: system-ui, -apple-system, Segoe UI, Roboto, "Inter", sans-serif;}
-  .app-header{
-    background:linear-gradient(90deg,var(--secondary),var(--primary));
-    color:#fff; padding:16px 20px;
-    border-bottom:4px solid var(--accent);
-  }
+  .app-header{background:linear-gradient(90deg,var(--secondary),var(--primary)); color:#fff; padding:16px 20px; border-bottom:4px solid var(--accent);}
   .brand{font-weight:700; letter-spacing:.3px}
   .chip{background:#fff2; border:1px solid #ffffff44; color:#fff; padding:4px 10px; border-radius:20px; font-size:.85rem}
   .card{border:0; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.06)}
@@ -34,21 +29,14 @@
   .btn-primary:hover{filter:brightness(.95)}
   .form-check-input:checked{background-color:var(--accent); border-color:var(--accent)}
   .table thead th{position:sticky; top:0; background:#fff; z-index:1}
-  .badge-area{background:var(--accent); color:#1a2; font-weight:700}
-  .footer-note{font-size:.9rem; color:#777}
-  .link{color:var(--primary); cursor:pointer}
+  .badge-seg{background:var(--accent); color:#1a2; font-weight:700}
   .pill{padding:.25rem .6rem; border-radius:50px; font-size:.75rem; border:1px solid #0001}
-  .pill.total{background:#fff0f0; border-color:#ffcccc}
-  .pill.ig{background:#f0fff3; border-color:#c9efda}
+  .pill.inv{background:#f0fff3; border-color:#c9efda}
+  .pill.gas{background:#fff0f0; border-color:#ffcccc}
   .empty-state{border:2px dashed #0001; border-radius:16px; padding:24px; text-align:center; color:#666}
-  .chart-box{
-    height: 320px;             /* ajusta aquí si los quieres más altos/bajos */
-  }
-  .chart-box canvas{
-    width: 100% !important;
-    height: 100% !important;   /* el canvas llena la caja */
-  }
-  
+  .chart-box{height:320px;}
+  .chart-box canvas{width:100%!important; height:100%!important;}
+  .hint{font-size:.8rem; color:#666}
 </style>
 </head>
 <body>
@@ -56,17 +44,17 @@
 <header class="app-header">
   <div class="d-flex align-items-center justify-content-between">
     <div>
-      <div class="brand h4 mb-1">Presupuestos Multi-País</div>
+      <div class="brand h4 mb-1">Presupuestos (Inversiones y Gastos) – Multi-País</div>
       <div class="d-flex gap-2 flex-wrap">
-        <span class="chip">USD y moneda local</span>
-        <span class="chip">Áreas: Ventas, Marketing, Operaciones, RRHH, IT, Logística</span>
+        <span class="chip">Moneda local (conversión a USD al ver)</span>
+        <span class="chip">Segmento / Localidad / Canal / Centro de costo</span>
         <span class="chip">Países: US, GT, HN, SV, CR, DO</span>
       </div>
     </div>
     <div class="d-flex gap-2">
       <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#ratesModal">Tasas de cambio</button>
       <button id="seedBtn" class="btn btn-outline-light">Reiniciar datos demo</button>
-      <button class="btn btn-accent btn-success" data-bs-toggle="modal" data-bs-target="#addModal">+ Nuevo presupuesto</button>
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">+ Nuevo registro</button>
     </div>
   </div>
 </header>
@@ -76,30 +64,42 @@
   <div class="card mb-3">
     <div class="card-body">
       <div class="row g-3 align-items-end">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
           <label class="form-label mb-1">País</label>
           <select id="fCountry" class="form-select">
             <option value="ALL">Todos</option>
           </select>
         </div>
-        <div class="col-6 col-md-3">
-          <label class="form-label mb-1">Área</label>
-          <select id="fArea" class="form-select">
+        <div class="col-6 col-md-2">
+          <label class="form-label mb-1">Segmento</label>
+          <select id="fSegment" class="form-select">
+            <option value="ALL">Todos</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label mb-1">Localidad</label>
+          <select id="fLocation" class="form-select">
             <option value="ALL">Todas</option>
           </select>
         </div>
         <div class="col-6 col-md-2">
+          <label class="form-label mb-1">Canal/Depto/Línea</label>
+          <select id="fChannel" class="form-select">
+            <option value="ALL">Todos</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-1">
           <label class="form-label mb-1">Año</label>
           <select id="fYear" class="form-select">
             <option value="ALL">Todos</option>
           </select>
         </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">Tipo</label>
-          <select id="fType" class="form-select">
-            <option value="ALL">Todos</option>
-            <option value="TOTAL">Total presupuestado</option>
-            <option value="IG">Ingresos / Gastos</option>
+        <div class="col-6 col-md-1">
+          <label class="form-label mb-1">Naturaleza</label>
+          <select id="fKind" class="form-select">
+            <option value="ALL">Todas</option>
+            <option value="INVERSION">Inversión</option>
+            <option value="GASTO">Gasto</option>
           </select>
         </div>
         <div class="col-6 col-md-2">
@@ -118,30 +118,30 @@
   <div class="row g-3">
     <div class="col-12 col-md-3">
       <div class="card kpi"><div class="card-body">
-        <h6>Total presupuestado</h6>
-        <div class="value" id="kpiTotalLocal">—</div>
-        <div class="label" id="kpiTotalUSD">—</div>
+        <h6>Total (filtrado)</h6>
+        <div class="value" id="kpiTotalMain">—</div>
+        <div class="label" id="kpiTotalSub">—</div>
       </div></div>
     </div>
     <div class="col-12 col-md-3">
       <div class="card kpi"><div class="card-body">
-        <h6>Ingresos – Gastos (IG)</h6>
-        <div class="value" id="kpiIGLocal">—</div>
-        <div class="label" id="kpiIGUSD">—</div>
+        <h6>Suma Inversiones</h6>
+        <div class="value" id="kpiInvMain">—</div>
+        <div class="label" id="kpiInvSub">—</div>
       </div></div>
     </div>
     <div class="col-12 col-md-3">
       <div class="card kpi"><div class="card-body">
-        <h6>Promedio por área (USD)</h6>
-        <div class="value" id="kpiAvgArea">—</div>
-        <div class="label">Basado en filtros</div>
+        <h6>Suma Gastos</h6>
+        <div class="value" id="kpiGasMain">—</div>
+        <div class="label" id="kpiGasSub">—</div>
       </div></div>
     </div>
     <div class="col-12 col-md-3">
       <div class="card kpi"><div class="card-body">
         <h6>Registros filtrados</h6>
         <div class="value" id="kpiCount">—</div>
-        <div class="label">Persisten en localStorage</div>
+        <div class="label">En almacenamiento local</div>
       </div></div>
     </div>
   </div>
@@ -154,20 +154,16 @@
           <h6 class="m-0">Por país (USD)</h6>
           <span class="pill">Barras</span>
         </div>
-		<div class="chart-box">
-        <canvas id="chartByCountry" height="160"></canvas>
-		</div>
+        <div class="chart-box"><canvas id="chartByCountry"></canvas></div>
       </div></div>
     </div>
     <div class="col-12 col-lg-6">
       <div class="card"><div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Por área (USD)</h6>
+          <h6 class="m-0">Por segmento (USD)</h6>
           <span class="pill">Dona</span>
         </div>
-		<div class="chart-box">
-        <canvas id="chartByArea" height="160"></canvas>
-		</div>
+        <div class="chart-box"><canvas id="chartBySegment"></canvas></div>
       </div></div>
     </div>
     <div class="col-12 col-lg-8">
@@ -176,20 +172,16 @@
           <h6 class="m-0">Tendencia mensual (USD)</h6>
           <span class="pill">Línea</span>
         </div>
-		<div class="chart-box">
-        <canvas id="chartTrend" height="120"></canvas>
-		</div>
+        <div class="chart-box"><canvas id="chartTrend"></canvas></div>
       </div></div>
     </div>
     <div class="col-12 col-lg-4">
       <div class="card"><div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Ingresos vs Gastos (USD)</h6>
-          <span class="pill ig">Solo tipo IG</span>
+          <h6 class="m-0">Inversión vs Gasto (USD)</h6>
+          <span class="pill">Acumulado</span>
         </div>
-		<div class="chart-box">
-        <canvas id="chartIG" height="160"></canvas>
-		</div>
+        <div class="chart-box"><canvas id="chartKind"></canvas></div>
       </div></div>
     </div>
   </div>
@@ -198,21 +190,22 @@
   <div class="card mt-3">
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="m-0">Detalle de presupuestos</h6>
-        <div class="small text-muted">* Click en una fila IG para ver desglose</div>
+        <h6 class="m-0">Detalle</h6>
+        <div class="small text-muted">Click en una fila para ver metadatos</div>
       </div>
-      <div class="table-responsive" style="max-height: 44vh">
+      <div class="table-responsive" style="max-height:44vh">
         <table class="table table-sm align-middle" id="tbl">
           <thead>
             <tr>
               <th>#</th>
               <th>País</th>
-              <th>Área</th>
+              <th>Segmento</th>
+              <th>Localidad</th>
+              <th>Canal/Depto</th>
               <th>Periodo</th>
-              <th>Tipo</th>
+              <th>Naturaleza</th>
               <th class="text-end">Local</th>
               <th class="text-end">USD</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="tblBody"></tbody>
@@ -222,8 +215,8 @@
     </div>
   </div>
 
-  <p class="mt-3 footer-note">
-    Nota: Esta es una prueba de concepto. Puedes editar tasas, agregar registros, filtrar y todo queda guardado en tu navegador.
+  <p class="mt-3 hint">
+    Los montos se almacenan en moneda local y se convierten a USD solo en la vista. Las tasas se pueden editar en el modal.
   </p>
 </main>
 
@@ -231,8 +224,7 @@
 <div class="modal fade" id="ratesModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Tasas de cambio (Local → USD)</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header"><h5 class="modal-title">Tasas de cambio (Local → USD)</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <div id="ratesForm" class="row g-2"></div>
         <small class="text-muted">La tasa es cuántas unidades locales equivalen a 1 USD.</small>
@@ -245,74 +237,138 @@
   </div>
 </div>
 
-<!-- Modal: Nuevo presupuesto -->
+<!-- Modal: Nuevo registro -->
 <div class="modal fade" id="addModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <form id="addForm">
         <div class="modal-header">
-          <h5 class="modal-title">Nuevo presupuesto</h5>
+          <h5 class="modal-title">Nuevo registro</h5>
           <button class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <div class="row g-3">
-            <div class="col-6 col-md-3">
+            <!-- Básicos -->
+            <div class="col-6 col-md-2">
               <label class="form-label mb-1">País</label>
               <select id="inCountry" class="form-select" required></select>
             </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label mb-1">Área</label>
-              <select id="inArea" class="form-select" required></select>
-            </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-2">
               <label class="form-label mb-1">Año</label>
               <input type="number" id="inYear" class="form-control" min="2020" max="2100" required>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-2">
               <label class="form-label mb-1">Mes</label>
               <select id="inMonth" class="form-select" required></select>
             </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label mb-1">Tipo</label>
-              <select id="inType" class="form-select" required>
-                <option value="TOTAL">Total</option>
-                <option value="IG">Ingresos/Gastos</option>
+            <div class="col-6 col-md-2">
+              <label class="form-label mb-1">Naturaleza</label>
+              <select id="inKind" class="form-select" required>
+                <option value="INVERSION">Inversión</option>
+                <option value="GASTO">Gasto</option>
               </select>
             </div>
-            <div id="totalWrapper" class="col-12 col-md-8">
-              <label class="form-label mb-1">Monto total (moneda local)</label>
-              <input type="number" id="inTotal" class="form-control" step="0.01" placeholder="0.00">
+            <div class="col-6 col-md-2">
+              <label class="form-label mb-1">Modo captura</label>
+              <select id="inMode" class="form-select" required>
+                <option value="UNIT_COST">Costo unitario</option>
+                <option value="MONTHLY_AMOUNT">Monto mensual</option>
+              </select>
             </div>
-            <div id="igWrapper" class="col-12 d-none">
+
+            <!-- Contexto del Excel -->
+            <div class="col-12"><hr class="my-2"></div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Segmento</label>
+              <select id="inSegment" class="form-select" required></select>
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Localidad</label>
+              <input id="inLocation" class="form-control" placeholder="OFC_LAS_AMERICAS">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Canal/Depto/Línea</label>
+              <input id="inChannel" class="form-control" placeholder="INFORMATICA">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Centro de costo</label>
+              <input id="inCostCenter" class="form-control" placeholder="INFORMÁTICA GENERAL">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Gerente regional</label>
+              <input id="inRegional" class="form-control" placeholder="Nombre">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Responsable</label>
+              <input id="inResponsible" class="form-control" placeholder="Nombre">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Tipo de inv./gasto</label>
+              <input id="inInvType" class="form-control" placeholder="ACTIVO_FIJO, SERVICIO...">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Clasificación</label>
+              <select id="inClass" class="form-select">
+                <option>ACTIVO_FIJO</option><option>CAPEX</option><option>OPEX</option><option>OTRO</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Empresa propietaria</label>
+              <input id="inCompany" class="form-control" placeholder="DISAR">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Razón u objetivo</label>
+              <input id="inObjective" class="form-control" placeholder="COMPRA DE EQUIPO...">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Comentario Rev</label>
+              <input id="inReviewComment" class="form-control">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label mb-1">Fecha consolidación</label>
+              <input id="inConsolidated" type="date" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label mb-1">Descripción de la inversión</label>
+              <input id="inDescription" class="form-control" placeholder="LAPTOP MCI PULSE 15 B13V">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-1">Comentario</label>
+              <input id="inComment" class="form-control">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-1">Comentario general</label>
+              <input id="inGeneralComment" class="form-control">
+            </div>
+
+            <!-- Captura de valores -->
+            <div class="col-12"><hr class="my-2"></div>
+            <div id="unitWrapper" class="col-12 col-lg-6">
               <div class="row g-2">
-                <div class="col-12"><strong>Ingresos</strong></div>
-                <div class="col-12">
-                  <table class="table table-sm">
-                    <thead><tr><th>Categoria</th><th style="width:180px" class="text-end">Monto (local)</th><th></th></tr></thead>
-                    <tbody id="tbIncomes"></tbody>
-                  </table>
-                  <button type="button" class="btn btn-outline-success btn-sm" id="btnAddIncome">+ Ingreso</button>
+                <div class="col-7">
+                  <label class="form-label mb-1">Costo unitario (local)</label>
+                  <input id="inUnitCost" type="number" step="0.01" class="form-control" placeholder="0.00">
                 </div>
-                <div class="col-12 mt-2"><strong>Gastos</strong></div>
-                <div class="col-12">
-                  <table class="table table-sm">
-                    <thead><tr><th>Categoria</th><th style="width:180px" class="text-end">Monto (local)</th><th></th></tr></thead>
-                    <tbody id="tbExpenses"></tbody>
-                  </table>
-                  <button type="button" class="btn btn-outline-danger btn-sm" id="btnAddExpense">+ Gasto</button>
-                </div>
-                <div class="col-12">
-                  <div class="alert alert-info py-2">
-                    <small>El total IG se calcula como <b>Ingresos − Gastos</b> en moneda local.</small>
-                  </div>
+                <div class="col-5">
+                  <label class="form-label mb-1">Cantidad</label>
+                  <input id="inQty" type="number" step="1" min="0" class="form-control" placeholder="0">
                 </div>
               </div>
             </div>
-          </div><!-- row -->
+            <div id="amountWrapper" class="col-12 col-lg-6 d-none">
+              <label class="form-label mb-1">Monto mensual (local)</label>
+              <input id="inAmount" type="number" step="0.01" class="form-control" placeholder="0.00">
+            </div>
+
+          </div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" type="submit">Guardar registro</button>
+          <button class="btn btn-primary" type="submit">Guardar</button>
         </div>
       </form>
     </div>
@@ -320,10 +376,8 @@
 </div>
 
 <script>
-/* -----------------------------
-   Catálogos y Utilidades
-------------------------------*/
-const AREAS = ["Ventas","Marketing","Operaciones","RRHH","IT","Logística"];
+/* ==== Catálogos ==== */
+const SEGMENTOS = ["ADMINISTRACION","VENTAS","MARKETING","OPERACIONES","RRHH","IT","LOGISTICA"];
 const COUNTRIES = [
   {id:"US", name:"Estados Unidos", currency:"USD", symbol:"$", rateToUSD:1},
   {id:"GT", name:"Guatemala",      currency:"GTQ", symbol:"Q", rateToUSD:7.8},
@@ -333,183 +387,148 @@ const COUNTRIES = [
   {id:"DO", name:"Rep. Dominicana",currency:"DOP", symbol:"RD$", rateToUSD:60}
 ];
 const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-const LS_KEY = "budget_demo_v1";
-
-const byId = (id)=>document.getElementById(id);
-const fmt = (num, locale="es-MX") => new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(num||0);
-function formatMoneyLocal(countryId, amount){
-  const c = COUNTRIES.find(x=>x.id===countryId);
-  return `${c.symbol} ${fmt(amount)}`;
-}
-function toUSD(countryId, amountLocal){
-  const c = COUNTRIES.find(x=>x.id===countryId);
-  return (amountLocal || 0) / (c.rateToUSD||1);
-}
+const LS_KEY = "demo_inv_gas_v1";
+const byId = id => document.getElementById(id);
+const fmt = (n, loc="es-MX") => new Intl.NumberFormat(loc,{maximumFractionDigits:2}).format(n||0);
+function sym(c){ return (COUNTRIES.find(x=>x.id===c)||{}).symbol||"$"; }
+function rate(c){ return state.rates[c] ?? (COUNTRIES.find(x=>x.id===c)||{}).rateToUSD || 1; }
+function toUSD(c, local){ return (local||0)/rate(c); }
 function monthLabel(y,m){ return `${MONTHS[m-1]} ${y}`; }
-function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function uid(){ return Math.random().toString(36).slice(2,9); }
 
-/* -----------------------------
-   Estado
-------------------------------*/
+/* ==== Estado ==== */
 let state = {
-  rates: {},    // override de tasas (countryId -> rateToUSD)
-  items: [],    // registros
-  filters: {country:"ALL", area:"ALL", year:"ALL", type:"ALL", currencyView:"LOCAL"}
+  rates:{}, 
+  items:[], // cada item: {id,country,year,month,kind,segment,location,channel,costCenter,regional,responsible,invType,classification,company,objective,reviewComment,description,comment,generalComment,consolidatedAt,pricingMode,unitCostLocal,qty,amountLocal,totalLocal}
+  filters:{country:"ALL", segment:"ALL", location:"ALL", channel:"ALL", year:"ALL", kind:"ALL", currencyView:"LOCAL"}
 };
 
-/* -----------------------------
-   Persistencia
-------------------------------*/
+/* ==== Persistencia ==== */
 function loadState(){
   const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
   if(saved && saved.items){ state = Object.assign(state, saved); }
-  // asegurar tasas por defecto
-  for(const c of COUNTRIES){
-    if(!state.rates[c.id]) state.rates[c.id] = c.rateToUSD;
-  }
+  for(const c of COUNTRIES){ if(!state.rates[c.id]) state.rates[c.id]=c.rateToUSD; }
 }
-function saveState(){
-  localStorage.setItem(LS_KEY, JSON.stringify(state));
-}
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 
-/* -----------------------------
-   Seed de datos de ejemplo
-------------------------------*/
+/* ==== Seed demo ==== */
+function rnd(min,max){ return Math.round((Math.random()*(max-min)+min)); }
 function seedDemo(){
   const now = new Date();
-  const year = now.getFullYear();
-  const monthsBack = 6;
-  const items = [];
-  for(const c of COUNTRIES){
-    for(const area of AREAS){
-      for(let i=0;i<monthsBack;i++){
-        const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
-        const y = d.getFullYear();
-        const m = d.getMonth()+1;
-        // alternar tipos
-        const asIG = (i % 2 === 0 && (area==="Ventas" || area==="Operaciones"));
-        if(asIG){
-          const incomes = [
-            {cat:"Ventas base", amount: rnd(20000,80000,c.id)},
-            {cat:"Promos/Extras", amount: rnd(2000,12000,c.id)}
-          ];
-          const expenses = [
-            {cat:"Operación", amount: rnd(8000,30000,c.id)},
-            {cat:"Marketing", amount: rnd(3000,15000,c.id)}
-          ];
-          const totalLocal = sum(incomes) - sum(expenses);
-          items.push({id:uid(), country:c.id, area, year:y, month:m, type:"IG", incomes, expenses, totalLocal});
-        }else{
-          const totalLocal = rnd(10000,60000,c.id);
-          items.push({id:uid(), country:c.id, area, year:y, month:m, type:"TOTAL", totalLocal});
-        }
+  const Y = now.getFullYear();
+  const samples=[];
+  // Laptop (Inversión, costo unitario) GT
+  samples.push({
+    id:uid(), country:"GT", year:Y, month:2, kind:"INVERSION",
+    segment:"ADMINISTRACION", location:"OFC_LAS_AMERICAS", channel:"INFORMATICA", costCenter:"INFORMÁTICA GENERAL",
+    regional:"DAVID DIAZ", responsible:"ERICK CORLETO", invType:"ACTIVO_FIJO", classification:"ACTIVO_FIJO", company:"DISAR",
+    objective:"COMPRA DE EQUIPO DE COMPUTO", reviewComment:null, description:"LAPTOP MCI PULSE 15 B13V",
+    comment:null, generalComment:null, consolidatedAt:"2025-09-08",
+    pricingMode:"UNIT_COST", unitCostLocal:17050, qty:1, amountLocal:0,
+    totalLocal:17050
+  });
+  // Mantenimiento (Gasto, monto mensual) CR
+  samples.push({
+    id:uid(), country:"CR", year:Y, month:3, kind:"GASTO",
+    segment:"OPERACIONES", location:"SAN_JOSE_CENTRO", channel:"LOGISTICA", costCenter:"DISTRIBUCION",
+    regional:"MARIA GARITA", responsible:"JORGE ALVARADO", invType:"SERVICIO", classification:"OPEX", company:"DISAR",
+    objective:"MANTENIMIENTO DE EQUIPOS", reviewComment:null, description:"Servicio mensual de mantenimiento preventivo",
+    comment:"Contrato anual", generalComment:null, consolidatedAt:"2025-09-08",
+    pricingMode:"MONTHLY_AMOUNT", unitCostLocal:null, qty:0, amountLocal:250000,
+    totalLocal:250000
+  });
+  // Varias líneas aleatorias
+  for(const c of ["US","SV","HN","DO"]){
+    for(const seg of ["VENTAS","OPERACIONES"]){
+      const m = rnd(1,12);
+      const isInv = Math.random()<0.5;
+      if(isInv){
+        const unit = rnd(800,3000)* (rate(c)/7.8) ; const q = rnd(1,5);
+        samples.push({
+          id:uid(), country:c, year:Y, month:m, kind:"INVERSION",
+          segment:seg, location:"SEDE_"+seg, channel:"CANAL_"+seg, costCenter:"CC_"+seg,
+          regional:"REGIONAL "+seg, responsible:"RESP "+seg, invType:"CAPEX", classification:"CAPEX", company:"DISAR",
+          objective:"Renovación de equipo", reviewComment:null, description:"Equipo CAPEX",
+          comment:null, generalComment:null, consolidatedAt:"2025-10-09",
+          pricingMode:"UNIT_COST", unitCostLocal: unit, qty:q, amountLocal:0,
+          totalLocal: unit*q
+        });
+      }else{
+        const amt = rnd(5000,30000)* (rate(c)/7.8);
+        samples.push({
+          id:uid(), country:c, year:Y, month:m, kind:"GASTO",
+          segment:seg, location:"SEDE_"+seg, channel:"CANAL_"+seg, costCenter:"CC_"+seg,
+          regional:"REGIONAL "+seg, responsible:"RESP "+seg, invType:"OPEX", classification:"OPEX", company:"DISAR",
+          objective:"Servicios recurrentes", reviewComment:null, description:"Gasto operativo",
+          comment:null, generalComment:null, consolidatedAt:"2025-10-09",
+          pricingMode:"MONTHLY_AMOUNT", unitCostLocal:null, qty:0, amountLocal:amt,
+          totalLocal: amt
+        });
       }
     }
   }
-  state.items = items;
-  // restablecer tasas por defecto
-  state.rates = {};
-  for(const c of COUNTRIES){ state.rates[c.id]=c.rateToUSD; }
-  saveState();
-  renderAll();
+  state.items = samples;
+  // reset tasas
+  state.rates = {}; for(const c of COUNTRIES){ state.rates[c.id]=c.rateToUSD; }
+  saveState(); renderAll();
 }
-function rnd(min,max,countryId){
-  // escalar aproximado por tasa para que USD resultantes sean parecidos entre países
-  const r = state.rates[countryId] || COUNTRIES.find(x=>x.id===countryId).rateToUSD;
-  const base = Math.random()*(max-min)+min;
-  return Math.round(base*r*0.15); // factor para dispersión en local
-}
-function sum(lines){ return lines.reduce((a,b)=>a+(Number(b.amount)||0),0); }
 
-/* -----------------------------
-   Filtros & UI inicial
-------------------------------*/
-// === REEMPLAZA COMPLETO tu fillCombos() por este ===
-function fillCombos() {
-  // ---- Filtros (preservar selección actual) ----
-  const fCountry = byId("fCountry");
-  const fArea    = byId("fArea");
-  const fYear    = byId("fYear");
+/* ==== UI combos ==== */
+function fillCombos(){
+  // Filtros
+  const fCountry = byId("fCountry"); fCountry.innerHTML = '<option value="ALL">Todos</option>';
+  for(const c of COUNTRIES) fCountry.add(new Option(`${c.name} (${c.currency})`, c.id));
 
-  const prev = {
-    country: fCountry?.value || "ALL",
-    area:    fArea?.value    || "ALL",
-    year:    fYear?.value    || "ALL",
-  };
+  const fSegment = byId("fSegment"); fSegment.innerHTML = '<option value="ALL">Todos</option>';
+  const segs = new Set(state.items.map(x=>x.segment)); for(const s of Array.from(segs).sort()) fSegment.add(new Option(s,s));
 
-  // País
-  fCountry.innerHTML = "";
-  fCountry.add(new Option("Todos", "ALL"));
-  for (const c of COUNTRIES) {
-    fCountry.add(new Option(`${c.name} (${c.currency})`, c.id));
-  }
-  // Restaurar si existe
-  if ([...fCountry.options].some(o => o.value === prev.country)) {
-    fCountry.value = prev.country;
-  }
+  const fLocation = byId("fLocation"); fLocation.innerHTML = '<option value="ALL">Todas</option>';
+  const locs = new Set(state.items.map(x=>x.location)); for(const s of Array.from(locs).sort()) fLocation.add(new Option(s,s));
 
-  // Área
-  fArea.innerHTML = "";
-  fArea.add(new Option("Todas", "ALL"));
-  for (const a of AREAS) {
-    fArea.add(new Option(a, a));
-  }
-  if ([...fArea.options].some(o => o.value === prev.area)) {
-    fArea.value = prev.area;
-  }
+  const fChannel = byId("fChannel"); fChannel.innerHTML = '<option value="ALL">Todos</option>';
+  const chs = new Set(state.items.map(x=>x.channel)); for(const s of Array.from(chs).sort()) fChannel.add(new Option(s,s));
 
-  // Año (a partir de registros)
-  fYear.innerHTML = "";
-  fYear.add(new Option("Todos", "ALL"));
-  const years = new Set(state.items.map(x => x.year));
-  const ylist = Array.from(years).sort((a, b) => b - a);
-  for (const y of ylist) {
-    fYear.add(new Option(y, y));
-  }
-  if ([...fYear.options].some(o => o.value === String(prev.year))) {
-    fYear.value = prev.year;
-  }
+  const fYear = byId("fYear"); fYear.innerHTML = '<option value="ALL">Todos</option>';
+  const yrs = new Set(state.items.map(x=>x.year)); for(const y of Array.from(yrs).sort((a,b)=>b-a)) fYear.add(new Option(y,y));
 
-  // ---- Controles del modal "Nuevo presupuesto" ----
-  const inCountry = byId("inCountry");
-  inCountry.innerHTML = "";
-  for (const c of COUNTRIES) inCountry.add(new Option(c.name, c.id));
+  byId("fCountry").value = state.filters.country;
+  byId("fSegment").value = state.filters.segment;
+  byId("fLocation").value = state.filters.location;
+  byId("fChannel").value = state.filters.channel;
+  byId("fYear").value = state.filters.year;
+  byId("fKind").value = state.filters.kind;
+  byId("fCurrencyView").value = state.filters.currencyView;
 
-  const inArea = byId("inArea");
-  inArea.innerHTML = "";
-  for (const a of AREAS) inArea.add(new Option(a, a));
+  // Modal nuevo
+  const inCountry = byId("inCountry"); inCountry.innerHTML="";
+  for(const c of COUNTRIES) inCountry.add(new Option(c.name, c.id));
 
-  const inMonth = byId("inMonth");
-  inMonth.innerHTML = "";
-  for (let i = 1; i <= 12; i++) inMonth.add(new Option(MONTHS[i - 1], i));
+  const inSegment = byId("inSegment"); inSegment.innerHTML="";
+  for(const s of SEGMENTOS) inSegment.add(new Option(s, s));
 
+  const inMonth = byId("inMonth"); inMonth.innerHTML=""; for(let i=1;i<=12;i++) inMonth.add(new Option(MONTHS[i-1], i));
   byId("inYear").value = new Date().getFullYear();
 }
-
 function attachFilterEvents(){
-  byId("fCountry").onchange = (e)=>{ state.filters.country = e.target.value; renderAll(); };
-  byId("fArea").onchange = (e)=>{ state.filters.area = e.target.value; renderAll(); };
-  byId("fYear").onchange = (e)=>{ state.filters.year = e.target.value; renderAll(); };
-  byId("fType").onchange = (e)=>{ state.filters.type = e.target.value; renderAll(); };
-  byId("fCurrencyView").onchange = (e)=>{ state.filters.currencyView = e.target.value; renderAll(); };
+  byId("fCountry").onchange = e=>{ state.filters.country = e.target.value; renderAll(); };
+  byId("fSegment").onchange = e=>{ state.filters.segment = e.target.value; renderAll(); };
+  byId("fLocation").onchange = e=>{ state.filters.location = e.target.value; renderAll(); };
+  byId("fChannel").onchange = e=>{ state.filters.channel = e.target.value; renderAll(); };
+  byId("fYear").onchange = e=>{ state.filters.year = e.target.value; renderAll(); };
+  byId("fKind").onchange = e=>{ state.filters.kind = e.target.value; renderAll(); };
+  byId("fCurrencyView").onchange = e=>{ state.filters.currencyView = e.target.value; renderAll(); };
 }
 
-/* -----------------------------
-   Tasas de cambio (modal)
-------------------------------*/
+/* ==== Tasas modal ==== */
 function renderRatesForm(){
-  const host = byId("ratesForm");
-  host.innerHTML="";
+  const host = byId("ratesForm"); host.innerHTML="";
   for(const c of COUNTRIES){
     const v = state.rates[c.id] ?? c.rateToUSD;
     host.insertAdjacentHTML("beforeend", `
-      <div class="col-7">
-        <label class="form-label mb-1">${c.name} (${c.currency})</label>
-        <input type="number" step="0.0001" min="0.0001" class="form-control" id="rate_${c.id}" value="${v}">
+      <div class="col-7"><label class="form-label mb-1">${c.name} (${c.currency})</label>
+        <input type="number" step="0.0001" class="form-control" id="rate_${c.id}" value="${v}">
       </div>
-      <div class="col-5">
-        <label class="form-label mb-1">1 USD =</label>
+      <div class="col-5"><label class="form-label mb-1">1 USD =</label>
         <div class="form-control bg-light">${c.symbol} ${fmt(v)}</div>
       </div>
     `);
@@ -520,334 +539,204 @@ byId("saveRates").onclick = ()=>{
     const val = parseFloat(byId(`rate_${c.id}`).value);
     if(val>0) state.rates[c.id] = val;
   }
-  saveState();
-  renderAll();
+  saveState(); renderAll();
 };
 
-/* -----------------------------
-   Agregar registro (modal)
-------------------------------*/
-function rowEditor(idPrefix, tbodyId){
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><input class="form-control form-control-sm" placeholder="Categoría"></td>
-    <td><input type="number" step="0.01" class="form-control form-control-sm text-end" placeholder="0.00"></td>
-    <td class="text-end"><span class="link">Eliminar</span></td>
-  `;
-  tr.querySelector(".link").onclick = ()=> tr.remove();
-  byId(tbodyId).appendChild(tr);
+/* ==== Alta ==== */
+function toggleModeUI(){
+  const mode = byId("inMode").value;
+  byId("unitWrapper").classList.toggle("d-none", mode!=="UNIT_COST");
+  byId("amountWrapper").classList.toggle("d-none", mode!=="MONTHLY_AMOUNT");
 }
-byId("btnAddIncome").onclick = ()=> rowEditor("inc","tbIncomes");
-byId("btnAddExpense").onclick = ()=> rowEditor("exp","tbExpenses");
+byId("inMode").onchange = toggleModeUI;
 
-byId("inType").onchange = (e)=>{
-  const isIG = e.target.value==="IG";
-  byId("igWrapper").classList.toggle("d-none", !isIG);
-  byId("totalWrapper").classList.toggle("d-none", isIG);
-};
 byId("addForm").onsubmit = (ev)=>{
   ev.preventDefault();
   const country = byId("inCountry").value;
-  const area = byId("inArea").value;
   const year = Number(byId("inYear").value);
   const month = Number(byId("inMonth").value);
-  const type = byId("inType").value;
+  const kind = byId("inKind").value;
+  const mode = byId("inMode").value;
 
-  if(type==="TOTAL"){
-    const totalLocal = Number(byId("inTotal").value||0);
-    state.items.unshift({id:uid(), country, area, year, month, type, totalLocal});
+  const item = {
+    id:uid(), country, year, month, kind,
+    segment: byId("inSegment").value,
+    location: byId("inLocation").value,
+    channel: byId("inChannel").value,
+    costCenter: byId("inCostCenter").value,
+    regional: byId("inRegional").value,
+    responsible: byId("inResponsible").value,
+    invType: byId("inInvType").value,
+    classification: byId("inClass").value,
+    company: byId("inCompany").value,
+    objective: byId("inObjective").value,
+    reviewComment: byId("inReviewComment").value,
+    description: byId("inDescription").value,
+    comment: byId("inComment").value,
+    generalComment: byId("inGeneralComment").value,
+    consolidatedAt: byId("inConsolidated").value || null,
+    pricingMode: mode,
+    unitCostLocal: null, qty:0, amountLocal:0, totalLocal:0
+  };
+
+  if(mode==="UNIT_COST"){
+    item.unitCostLocal = Number(byId("inUnitCost").value||0);
+    item.qty = Number(byId("inQty").value||0);
+    item.totalLocal = item.unitCostLocal * item.qty;
   }else{
-    const incomes = [...byId("tbIncomes").querySelectorAll("tr")].map(tr=>{
-      const [cat, amt] = tr.querySelectorAll("input");
-      return {cat:cat.value||"Ingreso", amount:Number(amt.value||0)};
-    });
-    const expenses = [...byId("tbExpenses").querySelectorAll("tr")].map(tr=>{
-      const [cat, amt] = tr.querySelectorAll("input");
-      return {cat:cat.value||"Gasto", amount:Number(amt.value||0)};
-    });
-    const totalLocal = sum(incomes) - sum(expenses);
-    state.items.unshift({id:uid(), country, area, year, month, type:"IG", incomes, expenses, totalLocal});
+    item.amountLocal = Number(byId("inAmount").value||0);
+    item.totalLocal = item.amountLocal;
   }
-  // limpiar modal
-  byId("inTotal").value="";
-  byId("tbIncomes").innerHTML="";
-  byId("tbExpenses").innerHTML="";
-  // cerrar
-  bootstrap.Modal.getInstance(document.getElementById("addModal")).hide();
+
+  state.items.unshift(item);
   saveState();
-  // refrescar combos por si año nuevo
+  bootstrap.Modal.getInstance(document.getElementById("addModal")).hide();
   fillCombos();
   renderAll();
 };
 
-/* -----------------------------
-   Filtrado & Cálculos
-------------------------------*/
+/* ==== Filtro y KPIs ==== */
 function getFiltered(){
   return state.items.filter(x=>{
     if(state.filters.country!=="ALL" && x.country!==state.filters.country) return false;
-    if(state.filters.area!=="ALL" && x.area!==state.filters.area) return false;
+    if(state.filters.segment!=="ALL" && x.segment!==state.filters.segment) return false;
+    if(state.filters.location!=="ALL" && x.location!==state.filters.location) return false;
+    if(state.filters.channel!=="ALL" && x.channel!==state.filters.channel) return false;
     if(state.filters.year!=="ALL" && x.year!==Number(state.filters.year)) return false;
-    if(state.filters.type!=="ALL" && x.type!==state.filters.type) return false;
+    if(state.filters.kind!=="ALL" && x.kind!==state.filters.kind) return false;
     return true;
   });
 }
-function totals(data){
-  let totalLocal=0, totalUSD=0, igLocal=0, igUSD=0;
-  for(const r of data){
-    const local = Number(r.totalLocal||0);
-    const usd = toUSD(r.country, local);
-    totalLocal+=local; totalUSD+=usd;
-    if(r.type==="IG"){ igLocal+=local; igUSD+=usd; }
-  }
-  return {totalLocal,totalUSD,igLocal,igUSD};
-}
-
-/* -----------------------------
-   Render KPIs
-------------------------------*/
+function sumLocal(list){ return list.reduce((a,b)=>a+(Number(b.totalLocal)||0),0); }
 function renderKPIs(data){
-  const t = totals(data);
-  // moneda elegida para KPI principal local
-  let kpiLocalText = "—";
-  if(state.filters.currencyView==="USD") kpiLocalText = `$ ${fmt(t.totalUSD)}`;
-  else if(state.filters.currencyView==="LOCAL"){
-    kpiLocalText = "Local (total filtrado)";
-  }else{
-    kpiLocalText = "Local & USD (ver tabla)";
-  }
-  byId("kpiTotalLocal").textContent = kpiLocalText;
-  byId("kpiTotalUSD").textContent = `USD: $ ${fmt(t.totalUSD)} · Local total: ${fmt(t.totalLocal)}`;
+  const totalLocal = sumLocal(data);
+  const totalUSD = data.reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
+  const invLocal = sumLocal(data.filter(x=>x.kind==="INVERSION"));
+  const gasLocal = sumLocal(data.filter(x=>x.kind==="GASTO"));
+  const invUSD = data.filter(x=>x.kind==="INVERSION").reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
+  const gasUSD = data.filter(x=>x.kind==="GASTO").reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
 
-  byId("kpiIGLocal").textContent = (state.filters.currencyView==="USD")
-    ? `$ ${fmt(t.igUSD)}`
-    : `${fmt(t.igLocal)} (local)`;
-  byId("kpiIGUSD").textContent = `USD: $ ${fmt(t.igUSD)}`;
+  const cv = state.filters.currencyView;
+  byId("kpiTotalMain").textContent = cv==="USD" ? `$ ${fmt(totalUSD)}` : `${fmt(totalLocal)} (local)`;
+  byId("kpiTotalSub").textContent = `USD: $ ${fmt(totalUSD)} · Local: ${fmt(totalLocal)}`;
 
-  // promedio por área (USD)
-  const areas = new Set(data.map(x=>x.area));
-  const sumUSD = data.reduce((a,b)=>a+toUSD(b.country, b.totalLocal||0),0);
-  const avg = areas.size? sumUSD/areas.size : 0;
-  byId("kpiAvgArea").textContent = `$ ${fmt(avg)}`;
+  byId("kpiInvMain").textContent = cv==="USD" ? `$ ${fmt(invUSD)}` : `${fmt(invLocal)} (local)`;
+  byId("kpiInvSub").textContent  = `USD: $ ${fmt(invUSD)} · Local: ${fmt(invLocal)}`;
+
+  byId("kpiGasMain").textContent = cv==="USD" ? `$ ${fmt(gasUSD)}` : `${fmt(gasLocal)} (local)`;
+  byId("kpiGasSub").textContent  = `USD: $ ${fmt(gasUSD)} · Local: ${fmt(gasLocal)}`;
 
   byId("kpiCount").textContent = data.length;
 }
 
-/* -----------------------------
-   Render Tabla
-------------------------------*/
+/* ==== Tabla ==== */
+function countryName(id){ return (COUNTRIES.find(x=>x.id===id)||{}).name||id; }
 function renderTable(data){
-  const tbody = byId("tblBody");
-  tbody.innerHTML="";
-  if(!data.length){
-    byId("empty").classList.remove("d-none");
-    return;
-  }
+  const tb = byId("tblBody"); tb.innerHTML="";
+  if(!data.length){ byId("empty").classList.remove("d-none"); return; }
   byId("empty").classList.add("d-none");
 
   const showLocal = state.filters.currencyView!=="USD";
   const showUSD = state.filters.currencyView!=="LOCAL";
 
   data.slice(0,1000).forEach((r,idx)=>{
-    const c = COUNTRIES.find(x=>x.id===r.country);
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${idx+1}</td>
-      <td><span class="badge bg-light text-dark">${c.name}</span></td>
-      <td><span class="badge badge-area">${r.area}</span></td>
+      <td><span class="badge bg-light text-dark">${countryName(r.country)}</span></td>
+      <td><span class="badge badge-seg">${r.segment}</span></td>
+      <td>${r.location||"-"}</td>
+      <td>${r.channel||"-"}</td>
       <td>${monthLabel(r.year,r.month)}</td>
-      <td>${r.type==="IG"?'<span class="pill ig">IG</span>':'<span class="pill total">Total presupuestado</span>'}</td>
-      <td class="text-end">${showLocal? formatMoneyLocal(r.country, r.totalLocal): '—'}</td>
+      <td>${r.kind==="INVERSION"?'<span class="pill inv">Inversión</span>':'<span class="pill gas">Gasto</span>'}</td>
+      <td class="text-end">${showLocal? sym(r.country)+' '+fmt(r.totalLocal): '—'}</td>
       <td class="text-end">${showUSD? '$ '+fmt(toUSD(r.country,r.totalLocal)): '—'}</td>
-      <td class="text-end">${r.type==="IG" ? '<span class="link">Ver detalle</span>' : ''}</td>
     `;
-    if(r.type==="IG"){
-      tr.querySelector(".link").onclick = ()=>{
-        const detail = document.createElement("tr");
-        const incRows = (r.incomes||[]).map(x=>`<tr><td>Ingreso</td><td>${x.cat}</td><td class="text-end">${formatMoneyLocal(r.country,x.amount)}</td><td class="text-end">$ ${fmt(toUSD(r.country,x.amount))}</td></tr>`).join("");
-        const expRows = (r.expenses||[]).map(x=>`<tr><td>Gasto</td><td>${x.cat}</td><td class="text-end">${formatMoneyLocal(r.country,x.amount)}</td><td class="text-end">$ ${fmt(toUSD(r.country,x.amount))}</td></tr>`).join("");
-        detail.innerHTML = `
-          <td colspan="8">
-            <div class="card card-body">
-              <div class="fw-bold mb-2">Desglose IG — ${c.name} · ${r.area} · ${monthLabel(r.year,r.month)}</div>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead><tr><th>Tipo</th><th>Categoría</th><th class="text-end">Local</th><th class="text-end">USD</th></tr></thead>
-                  <tbody>${incRows}${expRows}</tbody>
-                </table>
-              </div>
+    tr.onclick = ()=>{
+      const d = document.createElement("tr");
+      d.classList.add("detail-row");
+      d.innerHTML = `
+        <td colspan="9">
+          <div class="card card-body">
+            <div class="row small">
+              <div class="col-md-3"><b>Centro de costo:</b> ${r.costCenter||'-'}</div>
+              <div class="col-md-3"><b>Gerente regional:</b> ${r.regional||'-'}</div>
+              <div class="col-md-3"><b>Responsable:</b> ${r.responsible||'-'}</div>
+              <div class="col-md-3"><b>Empresa:</b> ${r.company||'-'}</div>
+              <div class="col-md-3 mt-2"><b>Tipo:</b> ${r.invType||'-'}</div>
+              <div class="col-md-3 mt-2"><b>Clasificación:</b> ${r.classification||'-'}</div>
+              <div class="col-md-3 mt-2"><b>Objetivo:</b> ${r.objective||'-'}</div>
+              <div class="col-md-3 mt-2"><b>Consolidación:</b> ${r.consolidatedAt||'-'}</div>
+              <div class="col-12 mt-2"><b>Descripción:</b> ${r.description||'-'}</div>
+              <div class="col-12 mt-2"><b>Comentario:</b> ${r.comment||'-'}</div>
+              <div class="col-12 mt-2"><b>Comentario general:</b> ${r.generalComment||'-'}</div>
+              <div class="col-12 mt-2"><b>Comentario Rev:</b> ${r.reviewComment||'-'}</div>
             </div>
-          </td>
-        `;
-        // toggle: si ya está, quitar
-        if(tr.nextSibling && tr.nextSibling.classList && tr.nextSibling.classList.contains("detail-row")){
-          tr.nextSibling.remove();
-        }else{
-          detail.classList.add("detail-row");
-          tr.after(detail);
-        }
-      };
-    }
-    tbody.appendChild(tr);
+          </div>
+        </td>`;
+      if(tr.nextSibling && tr.nextSibling.classList.contains("detail-row")) tr.nextSibling.remove();
+      else tr.after(d);
+    };
+    tb.appendChild(tr);
   });
 }
 
-/* -----------------------------
-   Render Charts
-------------------------------*/
-let chartByCountry, chartByArea, chartTrend, chartIG;
-
-function rebuildChart(ref, ctx, type, data, options){
-  if(ref) ref.destroy();
-  return new Chart(ctx,{type, data, options});
-}
+/* ==== Charts ==== */
+let chartByCountry, chartBySegment, chartTrend, chartKind;
+function rebuildChart(ref, canvas, type, data, options){ if(ref) ref.destroy(); return new Chart(canvas,{type,data,options}); }
 
 const PAL = {
   primary:  getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#E81D2C',
   secondary:getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim()|| '#3E171B',
   accent:   getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()   || '#A1CE5E'
 };
-const hexToRgba = (hex, a=1)=> {
-  const h = hex.replace('#','');
-  const bigint = parseInt(h,16);
-  const r=(bigint>>16)&255, g=(bigint>>8)&255, b=bigint&255;
-  return `rgba(${r},${g},${b},${a})`;
-};
-const CHART_STYLE = {
-  grid: hexToRgba(PAL.secondary, 0.18),
-  tick: PAL.secondary,
-  legend: PAL.secondary
-};
+const hexToRgba = (hex,a=1)=>{const h=hex.replace('#','');const b=parseInt(h,16);const r=(b>>16)&255,g=(b>>8)&255,bb=b&255;return `rgba(${r},${g},${bb},${a})`;};
+const GRID = hexToRgba(PAL.secondary,0.18), TICK = PAL.secondary, LEG = PAL.secondary;
 
-// === REEMPLAZA tu renderCharts COMPLETO por este ===
 function renderCharts(data){
-  // Por país (USD)
+  // País
   const byCountry = {};
-  for(const r of data){
-    byCountry[r.country] = (byCountry[r.country]||0) + toUSD(r.country, r.totalLocal||0);
-  }
-  const countryLabels = Object.keys(byCountry).map(k=>COUNTRIES.find(c=>c.id===k).name);
-  const countryValues = Object.keys(byCountry).map(k=>Math.max(0, byCountry[k]));
-  chartByCountry = rebuildChart(
-    chartByCountry,
-    byId("chartByCountry"),
-    "bar",
-    {
-      labels: countryLabels,
-      datasets:[{
-        label:"USD",
-        data: countryValues,
-        backgroundColor: hexToRgba(PAL.primary, 0.25),
-        borderColor: PAL.primary,
-        borderWidth: 2
-      }]
-    },
-    {
-      responsive:true,
-	  maintainAspectRatio: false, 
-      plugins:{ legend:{ labels:{ color: CHART_STYLE.legend } } },
-      scales:{
-        x:{ ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } },
-        y:{ beginAtZero:true, ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } }
-      }
-    }
+  for(const r of data){ byCountry[r.country]=(byCountry[r.country]||0)+toUSD(r.country,r.totalLocal||0); }
+  const cLabels = Object.keys(byCountry).map(k=>countryName(k));
+  const cValues = Object.keys(byCountry).map(k=>Math.max(0,byCountry[k]));
+  chartByCountry = rebuildChart(chartByCountry, byId("chartByCountry"), "bar",
+    {labels:cLabels, datasets:[{label:"USD", data:cValues, backgroundColor:hexToRgba(PAL.primary,.25), borderColor:PAL.primary, borderWidth:2}]},
+    {responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:LEG}}}, scales:{x:{ticks:{color:TICK},grid:{color:GRID}}, y:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}}}
   );
 
-  // Por área (USD) – dona con SOLO tus colores
-  const byArea = {};
-  for(const r of data){
-    byArea[r.area] = (byArea[r.area]||0) + toUSD(r.country, r.totalLocal||0);
-  }
-  const areaLabels = Object.keys(byArea);
-  const areaValues = Object.values(byArea).map(v=>Math.max(0,v));
-  const cyc = [PAL.primary, PAL.secondary, PAL.accent];
-  const bg = areaValues.map((_,i)=>hexToRgba(cyc[i%3],0.35));
-  const br = areaValues.map((_,i)=>cyc[i%3]);
-  chartByArea = rebuildChart(
-    chartByArea,
-    byId("chartByArea"),
-    "doughnut",
-    {labels: areaLabels, datasets:[{data: areaValues, backgroundColor:bg, borderColor:br, borderWidth:2}]},
-    {responsive:true, maintainAspectRatio: false, plugins:{legend:{position:"bottom", labels:{ color: CHART_STYLE.legend }}}}
+  // Segmento (dona)
+  const bySeg = {};
+  for(const r of data){ bySeg[r.segment]=(bySeg[r.segment]||0)+toUSD(r.country,r.totalLocal||0); }
+  const sLabels = Object.keys(bySeg), sValues = Object.values(bySeg).map(v=>Math.max(0,v));
+  const cyc=[PAL.primary,PAL.secondary,PAL.accent];
+  const bg=sValues.map((_,i)=>hexToRgba(cyc[i%3],.35)), br=sValues.map((_,i)=>cyc[i%3]);
+  chartBySegment = rebuildChart(chartBySegment, byId("chartBySegment"), "doughnut",
+    {labels:sLabels, datasets:[{data:sValues, backgroundColor:bg, borderColor:br, borderWidth:2}]},
+    {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:LEG}}}}
   );
 
-  // Tendencia mensual (USD) – línea en PRIMARIO
-  const mapMonth = {};
-  for(const r of data){
-    const k = `${r.year}-${String(r.month).padStart(2,"0")}`;
-    mapMonth[k] = (mapMonth[k]||0)+toUSD(r.country,r.totalLocal||0);
-  }
-  const keys = Object.keys(mapMonth).sort();
-  const trendLabels = keys.map(k=>{
-    const [y,m]=k.split("-").map(Number); return `${MONTHS[m-1].slice(0,3)} ${String(y).slice(-2)}`;
-  });
-  const trendValues = keys.map(k=>Math.max(0,mapMonth[k]));
-  chartTrend = rebuildChart(
-    chartTrend,
-    byId("chartTrend"),
-    "line",
-    {
-      labels: trendLabels,
-      datasets:[{
-        label:"USD",
-        data: trendValues,
-        borderColor: PAL.primary,
-        backgroundColor: hexToRgba(PAL.primary, 0.15),
-        borderWidth: 3,
-        pointRadius: 3,
-        tension:.25,
-        fill:false
-      }]
-    },
-    {
-      responsive:true,
-	  maintainAspectRatio: false, 
-      plugins:{ legend:{ labels:{ color: CHART_STYLE.legend } } },
-      scales:{
-        x:{ ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } },
-        y:{ beginAtZero:true, ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } }
-      }
-    }
+  // Tendencia mensual
+  const mapMonth={};
+  for(const r of data){ const k=`${r.year}-${String(r.month).padStart(2,"0")}`; mapMonth[k]=(mapMonth[k]||0)+toUSD(r.country,r.totalLocal||0); }
+  const keys=Object.keys(mapMonth).sort();
+  const tLabels = keys.map(k=>{const [y,m]=k.split("-").map(Number); return `${MONTHS[m-1].slice(0,3)} ${String(y).slice(-2)}`;});
+  const tValues = keys.map(k=>Math.max(0,mapMonth[k]));
+  chartTrend = rebuildChart(chartTrend, byId("chartTrend"), "line",
+    {labels:tLabels, datasets:[{label:"USD", data:tValues, borderColor:PAL.primary, backgroundColor:hexToRgba(PAL.primary,.15), borderWidth:3, pointRadius:3, tension:.25, fill:false}]},
+    {responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:LEG}}}, scales:{x:{ticks:{color:TICK},grid:{color:GRID}}, y:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}}}
   );
 
-  // IG – Ingresos vs Gastos (USD) – barras verde/acento vs rojo/primario
-  let inc=0, exp=0;
-  for(const r of data.filter(x=>x.type==="IG")){
-    inc += toUSD(r.country, sum(r.incomes||[]));
-    exp += toUSD(r.country, sum(r.expenses||[]));
-  }
-  chartIG = rebuildChart(
-    chartIG,
-    byId("chartIG"),
-    "bar",
-    {
-      labels:["Ingresos","Gastos"],
-      datasets:[{
-        label:"USD",
-        data:[Math.max(0,inc), Math.max(0,exp)],
-        backgroundColor:[ hexToRgba(PAL.accent,0.35), hexToRgba(PAL.primary,0.35) ],
-        borderColor:[ PAL.accent, PAL.primary ],
-        borderWidth:2
-      }]
-    },
-    {
-      responsive:true,
-	  maintainAspectRatio: false, 
-      indexAxis:"y",
-      plugins:{ legend:{ labels:{ color: CHART_STYLE.legend } } },
-      scales:{
-        x:{ beginAtZero:true, ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } },
-        y:{ ticks:{ color: CHART_STYLE.tick }, grid:{ color: CHART_STYLE.grid } }
-      }
-    }
+  // Inversión vs Gasto
+  let inv=0, gas=0;
+  for(const r of data){ if(r.kind==="INVERSION") inv+=toUSD(r.country,r.totalLocal||0); else if(r.kind==="GASTO") gas+=toUSD(r.country,r.totalLocal||0); }
+  chartKind = rebuildChart(chartKind, byId("chartKind"), "bar",
+    {labels:["Inversión","Gasto"], datasets:[{label:"USD", data:[Math.max(0,inv),Math.max(0,gas)], backgroundColor:[hexToRgba(PAL.accent,.35),hexToRgba(PAL.primary,.35)], borderColor:[PAL.accent,PAL.primary], borderWidth:2}]},
+    {responsive:true, maintainAspectRatio:false, indexAxis:"y", plugins:{legend:{labels:{color:LEG}}}, scales:{x:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}, y:{ticks:{color:TICK},grid:{color:GRID}}}}
   );
 }
 
-/* -----------------------------
-   Render All
-------------------------------*/
+/* ==== Render All ==== */
 function renderAll(){
-  // actualizar tasas en COUNTRIES (para conversiones)
   for(const c of COUNTRIES){ c.rateToUSD = state.rates[c.id] || c.rateToUSD; }
   const data = getFiltered();
   renderKPIs(data);
@@ -855,16 +744,19 @@ function renderAll(){
   renderCharts(data);
 }
 
-/* -----------------------------
-   Bootstrap
-------------------------------*/
+/* ==== Rates form ==== */
+function renderRatesForm(){ /* ya definido arriba, se re-declara para claridad */ }
+
+/* ==== Bootstrap ==== */
 byId("seedBtn").onclick = seedDemo;
+byId("inMode").addEventListener("change", toggleModeUI);
 
 loadState();
-if(!state.items.length){ seedDemo(); } // primera carga
+if(!state.items.length){ seedDemo(); }
 fillCombos();
 attachFilterEvents();
 renderRatesForm();
+toggleModeUI();
 renderAll();
 </script>
 </body>
