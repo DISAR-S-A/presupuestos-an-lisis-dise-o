@@ -1,763 +1,2575 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Demo Presupuestos – Inversiones y Gastos</title>
+    <meta charset="utf-8" />
+    <title>Dashboard de Gastos / Inversiones - Mock</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<style>
-  :root{
-    --primary:#E81D2C;   /* rojo */
-    --secondary:#3E171B; /* café */
-    --accent:#A1CE5E;    /* verde */
-    --bg:#f6f7fb;
-  }
-  body{background:var(--bg); font-family: system-ui, -apple-system, Segoe UI, Roboto, "Inter", sans-serif;}
-  .app-header{background:linear-gradient(90deg,var(--secondary),var(--primary)); color:#fff; padding:16px 20px; border-bottom:4px solid var(--accent);}
-  .brand{font-weight:700; letter-spacing:.3px}
-  .chip{background:#fff2; border:1px solid #ffffff44; color:#fff; padding:4px 10px; border-radius:20px; font-size:.85rem}
-  .card{border:0; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.06)}
-  .card h6{margin:0; font-weight:700}
-  .kpi .value{font-size:1.6rem; font-weight:800; color:var(--secondary)}
-  .kpi .label{font-size:.8rem; color:#666}
-  .btn-primary{background:var(--primary); border-color:var(--primary)}
-  .btn-outline-primary{color:var(--primary); border-color:var(--primary)}
-  .btn-primary:hover{filter:brightness(.95)}
-  .form-check-input:checked{background-color:var(--accent); border-color:var(--accent)}
-  .table thead th{position:sticky; top:0; background:#fff; z-index:1}
-  .badge-seg{background:var(--accent); color:#1a2; font-weight:700}
-  .pill{padding:.25rem .6rem; border-radius:50px; font-size:.75rem; border:1px solid #0001}
-  .pill.inv{background:#f0fff3; border-color:#c9efda}
-  .pill.gas{background:#fff0f0; border-color:#ffcccc}
-  .empty-state{border:2px dashed #0001; border-radius:16px; padding:24px; text-align:center; color:#666}
-  .chart-box{height:320px;}
-  .chart-box canvas{width:100%!important; height:100%!important;}
-  .hint{font-size:.8rem; color:#666}
-</style>
+    <style>
+        body {
+            background-color: #f6f7fb;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .dashboard-container {
+            padding: 20px 30px 40px 30px;
+            position: relative;
+        }
+
+        .dashboard-title {
+            color: #3E171B;
+            font-weight: 700;
+            font-size: 22px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .dashboard-subtitle {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        /* SELECTOR TIPO DASHBOARD (GASTOS / INVERSIONES) */
+        .dashboard-mode-selector {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 6px 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            font-size: 12px;
+            color: #3E171B;
+        }
+
+        .dashboard-mode-selector label {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* BOTONES FLOTANTES SOLO ÍCONOS, IZQUIERDA (GASTOS) */
+        .floating-actions-left {
+            position: fixed;
+            left: 20px;
+            top: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1050;
+        }
+
+        .btn-fab-left {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            color: white;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .btn-fab-left.filters {
+            background-color: #3E171B;
+        }
+
+        .btn-fab-left.sync {
+            background-color: #A1CE5E;
+            color: #3E171B;
+        }
+
+        .btn-fab-left:hover {
+            filter: brightness(0.92);
+        }
+
+        .fab-icon {
+            display: block;
+            width: 22px;
+            height: 22px;
+            position: relative;
+        }
+
+        /* Icono de filtro (tres líneas) */
+        .fab-icon-filter::before,
+        .fab-icon-filter::after,
+        .fab-icon-filter div {
+            content: "";
+            position: absolute;
+            left: 3px;
+            right: 3px;
+            height: 3px;
+            border-radius: 2px;
+            background-color: #FFFFFF;
+        }
+
+        .fab-icon-filter::before {
+            top: 4px;
+        }
+
+        .fab-icon-filter::after {
+            top: 10px;
+        }
+
+        .fab-icon-filter div {
+            top: 16px;
+        }
+
+        /* Icono de sync (circulito con flecha) */
+        .fab-icon-sync::before {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            border: 2px solid #3E171B;
+        }
+
+        .fab-icon-sync::after {
+            content: "";
+            position: absolute;
+            right: 3px;
+            top: 4px;
+            border-top: 4px solid #3E171B;
+            border-right: 4px solid #3E171B;
+            width: 0;
+            height: 0;
+            transform: rotate(45deg);
+        }
+
+        .fab-icon-sync div {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 8px;
+            width: 8px;
+            height: 2px;
+            border-radius: 2px;
+            background-color: #3E171B;
+        }
+
+        /* SWITCH DE VISTA BAJO LOS BOTONES (GASTOS) */
+        .fab-switch {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #E81D2C;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .fab-switch .switch {
+            transform: scale(0.7);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #3E171B;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .kpi-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            min-width: 230px;
+        }
+
+        .kpi-label {
+            color: #777;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .kpi-compact {
+            color: #3E171B;
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .kpi-value {
+            color: #555;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .kpi-value-usd {
+            color: #999;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .kpi-percentage {
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .positive-variance {
+            color: #A1CE5E !important;
+        }
+
+        .negative-variance {
+            color: #E81D2C !important;
+        }
+
+        /* GRAFICO PRINCIPAL GASTOS */
+        .chart-section {
+            background: white;
+            border-radius: 12px;
+            padding: 18px 22px 14px 22px;
+            margin-top: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            height: 430px;
+            overflow: hidden;
+        }
+
+        .chart-section.fullscreen {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw;
+            height: 70vh;
+            z-index: 2001;
+        }
+
+        .chart-title {
+            color: #3E171B;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .chart-caption {
+            font-size: 11px;
+            color: #555;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        #monthlyChart {
+            width: 100%;
+            height: 100% !important;
+            margin-top: 4px;
+        }
+
+        .chart-summary {
+            font-size: 12px;
+            color: #555;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .chart-summary span {
+            margin-left: 8px;
+        }
+
+        .chart-fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background-color: rgba(0,0,0,0.04);
+            color: #3E171B;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .chart-fullscreen-btn:hover {
+            background-color: rgba(0,0,0,0.08);
+        }
+
+        .chart-fullscreen-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 2000;
+            display: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            margin-top: 18px;
+            padding: 18px 22px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        .table-title {
+            color: #3E171B;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .btn-export {
+            border: none;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 8px 14px;
+            background-color: #3E171B;
+            color: white;
+            font-size: 12px;
+        }
+
+        .filter-group {
+            margin-bottom: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #3E171B;
+            font-size: 12px;
+        }
+
+        .summary-row {
+            background-color: #f5f5f5;
+        }
+
+        .group-toggle-btn {
+            border: none;
+            background: none;
+            color: #3E171B;
+            font-weight: 700;
+            margin-right: 4px;
+            cursor: pointer;
+        }
+
+        .group-toggle-btn:focus {
+            outline: none;
+        }
+
+        .detail-row {
+            background-color: #fafafa;
+        }
+
+        .detail-inner-table thead {
+            background-color: #3E171B;
+            color: #fff;
+        }
+
+        .detail-inner-table th,
+        .detail-inner-table td {
+            font-size: 12px;
+        }
+
+        .table-controls {
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+
+        .table-controls .form-select,
+        .table-controls .btn {
+            font-size: 11px;
+        }
+
+        .table-summary-text {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .pagination-info {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .totals-section {
+            margin-top: 14px;
+        }
+
+        .totals-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #3E171B;
+            margin-bottom: 4px;
+        }
+
+        /* ---------------------- ESTILOS INVERSIONES ---------------------- */
+
+        #dashboardInversiones .dashboard-title {
+            color: #E81D2C;
+        }
+
+        #dashboardInversiones .charts-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        #dashboardInversiones .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            width: 520px;
+            height: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #dashboardInversiones .chart-title {
+            color: #3E171B;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .gauge-wrapper {
+            position: relative;
+            width: 300px;
+            height: 150px;
+        }
+
+        .gauge-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -30%);
+            text-align: center;
+        }
+
+        .gauge-center-text .percentage {
+            font-size: 42px;
+            font-weight: 700;
+            color: #E81D2C;
+        }
+
+        .gauge-values {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .gauge-values span {
+            display: block;
+            color: #3E171B;
+            font-weight: 600;
+        }
+
+        .btn-custom {
+            border: none;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 10px 18px;
+        }
+
+        .btn-apply {
+            background-color: #E81D2C;
+            color: white;
+        }
+
+        .btn-sync {
+            background-color: #A1CE5E;
+            color: white;
+        }
+
+        .btn-export-inv {
+            background-color: #3E171B;
+            color: white;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+        }
+    </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="d-flex align-items-center justify-content-between">
-    <div>
-      <div class="brand h4 mb-1">Presupuestos (Inversiones y Gastos) – Multi-País</div>
-      <div class="d-flex gap-2 flex-wrap">
-        <span class="chip">Moneda local (conversión a USD al ver)</span>
-        <span class="chip">Segmento / Localidad / Canal / Centro de costo</span>
-        <span class="chip">Países: US, GT, HN, SV, CR, DO</span>
-      </div>
-    </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#ratesModal">Tasas de cambio</button>
-      <button id="seedBtn" class="btn btn-outline-light">Reiniciar datos demo</button>
-      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">+ Nuevo registro</button>
-    </div>
-  </div>
-</header>
-
-<main class="container-fluid py-3">
-  <!-- Filtros -->
-  <div class="card mb-3">
-    <div class="card-body">
-      <div class="row g-3 align-items-end">
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">País</label>
-          <select id="fCountry" class="form-select">
-            <option value="ALL">Todos</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">Segmento</label>
-          <select id="fSegment" class="form-select">
-            <option value="ALL">Todos</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">Localidad</label>
-          <select id="fLocation" class="form-select">
-            <option value="ALL">Todas</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">Canal/Depto/Línea</label>
-          <select id="fChannel" class="form-select">
-            <option value="ALL">Todos</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-1">
-          <label class="form-label mb-1">Año</label>
-          <select id="fYear" class="form-select">
-            <option value="ALL">Todos</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-1">
-          <label class="form-label mb-1">Naturaleza</label>
-          <select id="fKind" class="form-select">
-            <option value="ALL">Todas</option>
-            <option value="INVERSION">Inversión</option>
-            <option value="GASTO">Gasto</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label mb-1">Ver montos en</label>
-          <select id="fCurrencyView" class="form-select">
-            <option value="LOCAL">Moneda local</option>
-            <option value="USD">USD</option>
-            <option value="BOTH">Ambas</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- KPIs -->
-  <div class="row g-3">
-    <div class="col-12 col-md-3">
-      <div class="card kpi"><div class="card-body">
-        <h6>Total (filtrado)</h6>
-        <div class="value" id="kpiTotalMain">—</div>
-        <div class="label" id="kpiTotalSub">—</div>
-      </div></div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="card kpi"><div class="card-body">
-        <h6>Suma Inversiones</h6>
-        <div class="value" id="kpiInvMain">—</div>
-        <div class="label" id="kpiInvSub">—</div>
-      </div></div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="card kpi"><div class="card-body">
-        <h6>Suma Gastos</h6>
-        <div class="value" id="kpiGasMain">—</div>
-        <div class="label" id="kpiGasSub">—</div>
-      </div></div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="card kpi"><div class="card-body">
-        <h6>Registros filtrados</h6>
-        <div class="value" id="kpiCount">—</div>
-        <div class="label">En almacenamiento local</div>
-      </div></div>
-    </div>
-  </div>
-
-  <!-- Charts -->
-  <div class="row g-3 mt-1">
-    <div class="col-12 col-lg-6">
-      <div class="card"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Por país (USD)</h6>
-          <span class="pill">Barras</span>
-        </div>
-        <div class="chart-box"><canvas id="chartByCountry"></canvas></div>
-      </div></div>
-    </div>
-    <div class="col-12 col-lg-6">
-      <div class="card"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Por segmento (USD)</h6>
-          <span class="pill">Dona</span>
-        </div>
-        <div class="chart-box"><canvas id="chartBySegment"></canvas></div>
-      </div></div>
-    </div>
-    <div class="col-12 col-lg-8">
-      <div class="card"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Tendencia mensual (USD)</h6>
-          <span class="pill">Línea</span>
-        </div>
-        <div class="chart-box"><canvas id="chartTrend"></canvas></div>
-      </div></div>
-    </div>
-    <div class="col-12 col-lg-4">
-      <div class="card"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="m-0">Inversión vs Gasto (USD)</h6>
-          <span class="pill">Acumulado</span>
-        </div>
-        <div class="chart-box"><canvas id="chartKind"></canvas></div>
-      </div></div>
-    </div>
-  </div>
-
-  <!-- Tabla -->
-  <div class="card mt-3">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="m-0">Detalle</h6>
-        <div class="small text-muted">Click en una fila para ver metadatos</div>
-      </div>
-      <div class="table-responsive" style="max-height:44vh">
-        <table class="table table-sm align-middle" id="tbl">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>País</th>
-              <th>Segmento</th>
-              <th>Localidad</th>
-              <th>Canal/Depto</th>
-              <th>Periodo</th>
-              <th>Naturaleza</th>
-              <th class="text-end">Local</th>
-              <th class="text-end">USD</th>
-            </tr>
-          </thead>
-          <tbody id="tblBody"></tbody>
-        </table>
-      </div>
-      <div id="empty" class="empty-state d-none">No hay registros con los filtros actuales.</div>
-    </div>
-  </div>
-
-  <p class="mt-3 hint">
-    Los montos se almacenan en moneda local y se convierten a USD solo en la vista. Las tasas se pueden editar en el modal.
-  </p>
-</main>
-
-<!-- Modal: Tasas -->
-<div class="modal fade" id="ratesModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Tasas de cambio (Local → USD)</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
-      <div class="modal-body">
-        <div id="ratesForm" class="row g-2"></div>
-        <small class="text-muted">La tasa es cuántas unidades locales equivalen a 1 USD.</small>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button id="saveRates" class="btn btn-primary" data-bs-dismiss="modal">Guardar</button>
-      </div>
-    </div>
-  </div>
+<!-- Selector tipo de dashboard -->
+<div class="dashboard-mode-selector">
+    <label for="dashboardTypeSelect">Vista:</label>
+    <select id="dashboardTypeSelect" class="form-select form-select-sm">
+        <option value="gastos" selected>Gastos</option>
+        <option value="inversiones">Inversiones</option>
+    </select>
 </div>
 
-<!-- Modal: Nuevo registro -->
-<div class="modal fade" id="addModal" tabindex="-1">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <form id="addForm">
-        <div class="modal-header">
-          <h5 class="modal-title">Nuevo registro</h5>
-          <button class="btn-close" data-bs-dismiss="modal"></button>
+<!-- ======================= DASHBOARD DE GASTOS ======================= -->
+<div id="dashboardGastos">
+    <div class="dashboard-container">
+        <h1 class="dashboard-title">Dashboard de Gastos</h1>
+        <div class="dashboard-subtitle">
+            Presupuesto vs Ejecutado por cuenta contable (GASTOS)
         </div>
-        <div class="modal-body">
-          <div class="row g-3">
-            <!-- Básicos -->
-            <div class="col-6 col-md-2">
-              <label class="form-label mb-1">País</label>
-              <select id="inCountry" class="form-select" required></select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label mb-1">Año</label>
-              <input type="number" id="inYear" class="form-control" min="2020" max="2100" required>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label mb-1">Mes</label>
-              <select id="inMonth" class="form-select" required></select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label mb-1">Naturaleza</label>
-              <select id="inKind" class="form-select" required>
-                <option value="INVERSION">Inversión</option>
-                <option value="GASTO">Gasto</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label mb-1">Modo captura</label>
-              <select id="inMode" class="form-select" required>
-                <option value="UNIT_COST">Costo unitario</option>
-                <option value="MONTHLY_AMOUNT">Monto mensual</option>
-              </select>
-            </div>
 
-            <!-- Contexto del Excel -->
-            <div class="col-12"><hr class="my-2"></div>
+        <!-- BOTONES FLOTANTES IZQUIERDA SOLO ICONOS + SWITCH -->
+        <div class="floating-actions-left">
+            <button class="btn-fab-left filters" id="openFiltersBtn" title="Filtros de gastos">
+                <span class="fab-icon fab-icon-filter">
+                    <div></div>
+                </span>
+            </button>
+            <button class="btn-fab-left sync" id="syncSapData" title="Simular sincronización de gastos">
+                <span class="fab-icon fab-icon-sync">
+                    <div></div>
+                </span>
+            </button>
+            <div class="fab-switch" title="Cambiar entre presupuesto y ejecutado">
+                <label class="switch">
+                    <input type="checkbox" id="viewToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Segmento</label>
-              <select id="inSegment" class="form-select" required></select>
-            </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Localidad</label>
-              <input id="inLocation" class="form-control" placeholder="OFC_LAS_AMERICAS">
-            </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Canal/Depto/Línea</label>
-              <input id="inChannel" class="form-control" placeholder="INFORMATICA">
-            </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Centro de costo</label>
-              <input id="inCostCenter" class="form-control" placeholder="INFORMÁTICA GENERAL">
-            </div>
+        <div class="alert-info" id="executedAlert" style="display:none;">
+            <strong>Nota:</strong> Vista de <b>Gastos Ejecutados</b> comparada contra el presupuesto anual.
+        </div>
 
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Gerente regional</label>
-              <input id="inRegional" class="form-control" placeholder="Nombre">
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Cargando...</span>
             </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Responsable</label>
-              <input id="inResponsible" class="form-control" placeholder="Nombre">
-            </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Tipo de inv./gasto</label>
-              <input id="inInvType" class="form-control" placeholder="ACTIVO_FIJO, SERVICIO...">
-            </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Clasificación</label>
-              <select id="inClass" class="form-select">
-                <option>ACTIVO_FIJO</option><option>CAPEX</option><option>OPEX</option><option>OTRO</option>
-              </select>
-            </div>
+        </div>
 
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Empresa propietaria</label>
-              <input id="inCompany" class="form-control" placeholder="DISAR">
+        <div class="kpi-section" id="kpiSection">
+            <div class="kpi-card">
+                <div class="kpi-label">Presupuesto Total de Gastos</div>
+                <div class="kpi-compact" id="totalBudgetCompact">Q 0</div>
+                <div class="kpi-value" id="totalBudget">Q 0.00</div>
+                <div class="kpi-value-usd" id="totalBudgetUSD">$ 0.00</div>
             </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Razón u objetivo</label>
-              <input id="inObjective" class="form-control" placeholder="COMPRA DE EQUIPO...">
+            <div class="kpi-card" id="executedCard" style="display:none;">
+                <div class="kpi-label">Gasto Ejecutado Total</div>
+                <div class="kpi-compact" id="totalExecutedCompact">Q 0</div>
+                <div class="kpi-value" id="totalExecuted">Q 0.00</div>
+                <div class="kpi-value-usd" id="totalExecutedUSD">$ 0.00</div>
             </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Comentario Rev</label>
-              <input id="inReviewComment" class="form-control">
+            <div class="kpi-card" id="varianceCard" style="display:none;">
+                <div class="kpi-label">Variación de Gastos</div>
+                <div class="kpi-compact" id="totalVarianceCompact">Q 0</div>
+                <div class="kpi-value" id="totalVariance">Q 0.00</div>
+                <div class="kpi-value-usd" id="totalVarianceUSD">$ 0.00</div>
+                <div class="kpi-percentage" id="variancePercentage">0.00%</div>
             </div>
-            <div class="col-12 col-md-3">
-              <label class="form-label mb-1">Fecha consolidación</label>
-              <input id="inConsolidated" type="date" class="form-control">
-            </div>
+        </div>
 
-            <div class="col-12">
-              <label class="form-label mb-1">Descripción de la inversión</label>
-              <input id="inDescription" class="form-control" placeholder="LAPTOP MCI PULSE 15 B13V">
-            </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label mb-1">Comentario</label>
-              <input id="inComment" class="form-control">
-            </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label mb-1">Comentario general</label>
-              <input id="inGeneralComment" class="form-control">
-            </div>
+        <div class="chart-fullscreen-overlay" id="chartOverlay"></div>
 
-            <!-- Captura de valores -->
-            <div class="col-12"><hr class="my-2"></div>
-            <div id="unitWrapper" class="col-12 col-lg-6">
-              <div class="row g-2">
-                <div class="col-7">
-                  <label class="form-label mb-1">Costo unitario (local)</label>
-                  <input id="inUnitCost" type="number" step="0.01" class="form-control" placeholder="0.00">
+        <div class="chart-section" id="chartSection">
+            <button type="button" class="chart-fullscreen-btn" id="chartFullscreenBtn" title="Ver gráfico a pantalla completa">⛶</button>
+            <h2 class="chart-title" id="chartTitle">Comparación mensual: Presupuesto de Gastos</h2>
+            <div class="chart-caption" id="chartCaption">
+                Montos de gastos mostrados en miles / millones (formato compacto).
+            </div>
+            <canvas id="monthlyChart"></canvas>
+            <div class="chart-summary">
+                <span id="chartBudgetSummary">Presupuesto: Q 0</span>
+                <span id="chartExecutedSummary" style="display:none;">| Ejecutado: Q 0</span>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                <h2 class="table-title" id="tableTitle">Detalle de Gastos por Cuenta Contable</h2>
+                <button id="exportTable" class="btn-export">⬇️ Exportar tabla de gastos</button>
+            </div>
+            <small class="text-muted d-block mb-2">
+                Resumen de gastos por cuenta contable con detalle mensual expandible. Totales en moneda local y dólar.
+            </small>
+
+            <div class="table-controls d-flex flex-wrap align-items-center gap-2">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="table-summary-text">Ordenar por:</span>
+                    <select id="sortField" class="form-select form-select-sm w-auto">
+                        <option value="total_budget_amount">Total presupuesto</option>
+                        <option value="total_executed_amount">Total ejecutado</option>
+                        <option value="absolute_variance">Variación</option>
+                    </select>
+                    <button type="button" id="sortDirectionBtn" class="btn btn-sm btn-outline-secondary" title="Cambiar orden">
+                        ↓
+                    </button>
                 </div>
-                <div class="col-5">
-                  <label class="form-label mb-1">Cantidad</label>
-                  <input id="inQty" type="number" step="1" min="0" class="form-control" placeholder="0">
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <span class="table-summary-text">Filas por página:</span>
+                    <select id="pageSize" class="form-select form-select-sm w-auto">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
                 </div>
-              </div>
-            </div>
-            <div id="amountWrapper" class="col-12 col-lg-6 d-none">
-              <label class="form-label mb-1">Monto mensual (local)</label>
-              <input id="inAmount" type="number" step="0.01" class="form-control" placeholder="0.00">
             </div>
 
-          </div>
+            <table id="expensesTable" class="table table-sm table-striped align-middle">
+                <thead style="background-color: #3E171B; color: white;" id="tableHeaders"></thead>
+                <tbody id="expensesTableBody"></tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center mt-1">
+                <div class="pagination-info" id="tableSummary"></div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Paginación">
+                    <button type="button" class="btn btn-outline-secondary" id="prevPageBtn">«</button>
+                    <span class="btn btn-outline-secondary disabled" id="currentPageLabel">1 / 1</span>
+                    <button type="button" class="btn btn-outline-secondary" id="nextPageBtn">»</button>
+                </div>
+            </div>
+
+            <div class="totals-section" id="monthlyTotalsContainer"></div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn btn-primary" type="submit">Guardar</button>
-        </div>
-      </form>
     </div>
-  </div>
+
+    <!-- Modal Filtros GASTOS -->
+    <div class="modal fade" id="filtersModal" tabindex="-1" aria-labelledby="filtersModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color:#E81D2C;color:#fff;">
+                    <h5 class="modal-title" id="filtersModalLabel">Filtros de gastos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Comunes -->
+                        <div class="col-md-6 filter-group">
+                            <label for="yearFilter">Año</label>
+                            <select id="yearFilter" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="monthFilter">Mes</label>
+                            <select id="monthFilter" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="1">Enero</option>
+                                <option value="2">Febrero</option>
+                                <option value="3">Marzo</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Mayo</option>
+                                <option value="6">Junio</option>
+                                <option value="7">Julio</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Septiembre</option>
+                                <option value="10">Octubre</option>
+                                <option value="11">Noviembre</option>
+                                <option value="12">Diciembre</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 filter-group">
+                            <label for="classificationFilter">Cuenta Contable</label>
+                            <select id="classificationFilter" class="form-select">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+
+                        <!-- Solo presupuesto -->
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="countryFilter">País</label>
+                            <select id="countryFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="companyFilter">Compañía</label>
+                            <select id="companyFilter" class="form-select">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="segmentFilter">Segmento</label>
+                            <select id="segmentFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="locationFilter">Localidad</label>
+                            <select id="locationFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="departmentFilter">Departamento / Canal</label>
+                            <select id="departmentFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group budget-only-filter">
+                            <label for="costCenterFilter">Centro de Costo</label>
+                            <select id="costCenterFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="clearFilters">Limpiar</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="applyFilters" data-bs-dismiss="modal">Aplicar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- ======================= DASHBOARD DE INVERSIONES ======================= -->
+<div id="dashboardInversiones" style="display:none;">
+    <div class="dashboard-container">
+        <h1 class="dashboard-title">Dashboard de Control de Inversiones (CAPEX)</h1>
+        <div class="dashboard-subtitle">
+            Presupuesto vs Ejecutado de inversiones (CAPEX)
+        </div>
+
+        <!-- KPI INVERSIONES -->
+        <div class="kpi-section" id="kpiSectionInv">
+            <div class="kpi-card">
+                <div class="kpi-label">Presupuesto Total de Inversiones</div>
+                <div class="kpi-compact" id="invTotalBudgetCompact">Q 0</div>
+                <div class="kpi-value" id="invTotalBudget">Q 0.00</div>
+                <div class="kpi-value-usd" id="invTotalBudgetUSD">$ 0.00</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">CAPEX Ejecutado Total</div>
+                <div class="kpi-compact" id="invTotalExecutedCompact">Q 0</div>
+                <div class="kpi-value" id="invTotalExecuted">Q 0.00</div>
+                <div class="kpi-value-usd" id="invTotalExecutedUSD">$ 0.00</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Variación de Inversiones</div>
+                <div class="kpi-compact" id="invTotalVarianceCompact">Q 0</div>
+                <div class="kpi-value" id="invTotalVariance">Q 0.00</div>
+                <div class="kpi-value-usd" id="invTotalVarianceUSD">$ 0.00</div>
+                <div class="kpi-percentage" id="invVariancePercentage">0.00%</div>
+            </div>
+        </div>
+
+        <!-- BOTONES SIMPLE (no flotantes) -->
+        <div class="d-flex gap-3 mb-3 justify-content-center">
+            <button class="btn-custom btn-apply" data-bs-toggle="modal" data-bs-target="#filtersModalInv">🎯 Filtros inversiones</button>
+            <button id="syncSapDataInv" class="btn-custom btn-sync">🔄 Sincronizar CAPEX</button>
+        </div>
+
+        <!-- Gráficos CAPEX -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <h2 class="chart-title">Ejecución CAPEX vs Aprobado</h2>
+                <div class="gauge-wrapper">
+                    <canvas id="invGaugeChart"></canvas>
+                    <div class="gauge-center-text">
+                        <div class="percentage" id="invExecutionPercentage">0%</div>
+                    </div>
+                </div>
+                <div class="gauge-values">
+                    <span>Aprobado: <strong id="invApprovedCapex">Q 0.00</strong></span>
+                    <span>Ejecutado: <strong id="invExecutedCapex">Q 0.00</strong></span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2 class="chart-title">Comparación Trimestral CAPEX</h2>
+                <canvas id="invQuarterlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabla inversiones -->
+        <div class="table-section">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                <h2 class="table-title">Detalle de Inversiones por Proyecto / Cuenta</h2>
+                <button id="exportInvestmentsTable" class="btn-export-inv">⬇️ Exportar tabla de inversiones</button>
+            </div>
+            <small class="text-muted d-block mb-2">
+                Resumen de inversiones por proyecto / cuenta con detalle mensual expandible. Totales en moneda local y dólar.
+            </small>
+
+            <div class="table-controls d-flex flex-wrap align-items-center gap-2">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="table-summary-text">Ordenar por:</span>
+                    <select id="invSortField" class="form-select form-select-sm w-auto">
+                        <option value="total_budget_amount">Total presupuesto</option>
+                        <option value="total_executed_amount">Total ejecutado</option>
+                        <option value="absolute_variance">Variación</option>
+                    </select>
+                    <button type="button" id="invSortDirectionBtn" class="btn btn-sm btn-outline-secondary" title="Cambiar orden">
+                        ↓
+                    </button>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <span class="table-summary-text">Filas por página:</span>
+                    <select id="invPageSize" class="form-select form-select-sm w-auto">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+            <table id="investmentsTable" class="table table-sm table-striped align-middle">
+                <thead style="background-color: #3E171B; color: white;" id="invTableHeaders"></thead>
+                <tbody id="investmentsTableBody"></tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center mt-1">
+                <div class="pagination-info" id="invTableSummary"></div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Paginación Inversiones">
+                    <button type="button" class="btn btn-outline-secondary" id="invPrevPageBtn">«</button>
+                    <span class="btn btn-outline-secondary disabled" id="invCurrentPageLabel">1 / 1</span>
+                    <button type="button" class="btn btn-outline-secondary" id="invNextPageBtn">»</button>
+                </div>
+            </div>
+
+            <div class="totals-section" id="invMonthlyTotalsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Filtros INVERSIONES -->
+    <div class="modal fade" id="filtersModalInv" tabindex="-1" aria-labelledby="filtersModalInvLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color:#E81D2C;color:#fff;">
+                    <h5 class="modal-title" id="filtersModalInvLabel">Filtros de inversiones</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Año / Mes -->
+                        <div class="col-md-6 filter-group">
+                            <label for="invYearFilter">Año</label>
+                            <select id="invYearFilter" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invMonthFilter">Mes</label>
+                            <select id="invMonthFilter" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="1">Enero</option>
+                                <option value="2">Febrero</option>
+                                <option value="3">Marzo</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Mayo</option>
+                                <option value="6">Junio</option>
+                                <option value="7">Julio</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Septiembre</option>
+                                <option value="10">Octubre</option>
+                                <option value="11">Noviembre</option>
+                                <option value="12">Diciembre</option>
+                            </select>
+                        </div>
+
+                        <!-- Cuenta / proyecto -->
+                        <div class="col-md-6 filter-group">
+                            <label for="invClassificationFilter">Cuenta / Proyecto</label>
+                            <select id="invClassificationFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+
+                        <!-- Dimensiones de presupuesto -->
+                        <div class="col-md-6 filter-group">
+                            <label for="invCountryFilter">País</label>
+                            <select id="invCountryFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invCompanyFilter">Compañía</label>
+                            <select id="invCompanyFilter" class="form-select">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invSegmentFilter">Segmento</label>
+                            <select id="invSegmentFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invLocationFilter">Localidad</label>
+                            <select id="invLocationFilter" class="form-select">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invDepartmentFilter">Departamento / Canal</label>
+                            <select id="invDepartmentFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 filter-group">
+                            <label for="invCostCenterFilter">Centro de Costo</label>
+                            <select id="invCostCenterFilter" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="invClearFilters" class="btn btn-outline-secondary btn-sm">Limpiar</button>
+                    <button id="applyFiltersInv" class="btn btn-apply btn-sm" data-bs-dismiss="modal">Aplicar Filtros</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts comunes -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
-/* ==== Catálogos ==== */
-const SEGMENTOS = ["ADMINISTRACION","VENTAS","MARKETING","OPERACIONES","RRHH","IT","LOGISTICA"];
-const COUNTRIES = [
-  {id:"US", name:"Estados Unidos", currency:"USD", symbol:"$", rateToUSD:1},
-  {id:"GT", name:"Guatemala",      currency:"GTQ", symbol:"Q", rateToUSD:7.8},
-  {id:"HN", name:"Honduras",       currency:"HNL", symbol:"L", rateToUSD:24.5},
-  {id:"SV", name:"El Salvador",    currency:"USD", symbol:"$", rateToUSD:1},
-  {id:"CR", name:"Costa Rica",     currency:"CRC", symbol:"₡", rateToUSD:530},
-  {id:"DO", name:"Rep. Dominicana",currency:"DOP", symbol:"RD$", rateToUSD:60}
-];
-const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-const LS_KEY = "demo_inv_gas_v1";
-const byId = id => document.getElementById(id);
-const fmt = (n, loc="es-MX") => new Intl.NumberFormat(loc,{maximumFractionDigits:2}).format(n||0);
-function sym(c){ return (COUNTRIES.find(x=>x.id===c)||{}).symbol||"$"; }
-function rate(c){ return state.rates[c] ?? (COUNTRIES.find(x=>x.id===c)||{}).rateToUSD || 1; }
-function toUSD(c, local){ return (local||0)/rate(c); }
-function monthLabel(y,m){ return `${MONTHS[m-1]} ${y}`; }
-function uid(){ return Math.random().toString(36).slice(2,9); }
+    /* ===================== UTILIDADES COMUNES ===================== */
+    const EXCHANGE_RATE = 7.75;
 
-/* ==== Estado ==== */
-let state = {
-  rates:{}, 
-  items:[], // cada item: {id,country,year,month,kind,segment,location,channel,costCenter,regional,responsible,invType,classification,company,objective,reviewComment,description,comment,generalComment,consolidatedAt,pricingMode,unitCostLocal,qty,amountLocal,totalLocal}
-  filters:{country:"ALL", segment:"ALL", location:"ALL", channel:"ALL", year:"ALL", kind:"ALL", currencyView:"LOCAL"}
-};
+    const MONTHS = [
+        { month: 1, name: 'Enero' },
+        { month: 2, name: 'Febrero' },
+        { month: 3, name: 'Marzo' },
+        { month: 4, name: 'Abril' },
+        { month: 5, name: 'Mayo' },
+        { month: 6, name: 'Junio' },
+        { month: 7, name: 'Julio' },
+        { month: 8, name: 'Agosto' },
+        { month: 9, name: 'Septiembre' },
+        { month: 10, name: 'Octubre' },
+        { month: 11, name: 'Noviembre' },
+        { month: 12, name: 'Diciembre' }
+    ];
 
-/* ==== Persistencia ==== */
-function loadState(){
-  const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-  if(saved && saved.items){ state = Object.assign(state, saved); }
-  for(const c of COUNTRIES){ if(!state.rates[c.id]) state.rates[c.id]=c.rateToUSD; }
-}
-function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
-
-/* ==== Seed demo ==== */
-function rnd(min,max){ return Math.round((Math.random()*(max-min)+min)); }
-function seedDemo(){
-  const now = new Date();
-  const Y = now.getFullYear();
-  const samples=[];
-  // Laptop (Inversión, costo unitario) GT
-  samples.push({
-    id:uid(), country:"GT", year:Y, month:2, kind:"INVERSION",
-    segment:"ADMINISTRACION", location:"OFC_LAS_AMERICAS", channel:"INFORMATICA", costCenter:"INFORMÁTICA GENERAL",
-    regional:"DAVID DIAZ", responsible:"ERICK CORLETO", invType:"ACTIVO_FIJO", classification:"ACTIVO_FIJO", company:"DISAR",
-    objective:"COMPRA DE EQUIPO DE COMPUTO", reviewComment:null, description:"LAPTOP MCI PULSE 15 B13V",
-    comment:null, generalComment:null, consolidatedAt:"2025-09-08",
-    pricingMode:"UNIT_COST", unitCostLocal:17050, qty:1, amountLocal:0,
-    totalLocal:17050
-  });
-  // Mantenimiento (Gasto, monto mensual) CR
-  samples.push({
-    id:uid(), country:"CR", year:Y, month:3, kind:"GASTO",
-    segment:"OPERACIONES", location:"SAN_JOSE_CENTRO", channel:"LOGISTICA", costCenter:"DISTRIBUCION",
-    regional:"MARIA GARITA", responsible:"JORGE ALVARADO", invType:"SERVICIO", classification:"OPEX", company:"DISAR",
-    objective:"MANTENIMIENTO DE EQUIPOS", reviewComment:null, description:"Servicio mensual de mantenimiento preventivo",
-    comment:"Contrato anual", generalComment:null, consolidatedAt:"2025-09-08",
-    pricingMode:"MONTHLY_AMOUNT", unitCostLocal:null, qty:0, amountLocal:250000,
-    totalLocal:250000
-  });
-  // Varias líneas aleatorias
-  for(const c of ["US","SV","HN","DO"]){
-    for(const seg of ["VENTAS","OPERACIONES"]){
-      const m = rnd(1,12);
-      const isInv = Math.random()<0.5;
-      if(isInv){
-        const unit = rnd(800,3000)* (rate(c)/7.8) ; const q = rnd(1,5);
-        samples.push({
-          id:uid(), country:c, year:Y, month:m, kind:"INVERSION",
-          segment:seg, location:"SEDE_"+seg, channel:"CANAL_"+seg, costCenter:"CC_"+seg,
-          regional:"REGIONAL "+seg, responsible:"RESP "+seg, invType:"CAPEX", classification:"CAPEX", company:"DISAR",
-          objective:"Renovación de equipo", reviewComment:null, description:"Equipo CAPEX",
-          comment:null, generalComment:null, consolidatedAt:"2025-10-09",
-          pricingMode:"UNIT_COST", unitCostLocal: unit, qty:q, amountLocal:0,
-          totalLocal: unit*q
+    function buildMonthlySeries(baseBudget, stepBudget, executedGap) {
+        return MONTHS.map((m, idx) => {
+            const budget = baseBudget + stepBudget * (idx % 4);
+            const executed = Math.max(0, budget - executedGap);
+            return {
+                month: m.month,
+                month_name: m.name,
+                budget_amount: budget,
+                executed_amount: executed
+            };
         });
-      }else{
-        const amt = rnd(5000,30000)* (rate(c)/7.8);
-        samples.push({
-          id:uid(), country:c, year:Y, month:m, kind:"GASTO",
-          segment:seg, location:"SEDE_"+seg, channel:"CANAL_"+seg, costCenter:"CC_"+seg,
-          regional:"REGIONAL "+seg, responsible:"RESP "+seg, invType:"OPEX", classification:"OPEX", company:"DISAR",
-          objective:"Servicios recurrentes", reviewComment:null, description:"Gasto operativo",
-          comment:null, generalComment:null, consolidatedAt:"2025-10-09",
-          pricingMode:"MONTHLY_AMOUNT", unitCostLocal:null, qty:0, amountLocal:amt,
-          totalLocal: amt
-        });
-      }
     }
-  }
-  state.items = samples;
-  // reset tasas
-  state.rates = {}; for(const c of COUNTRIES){ state.rates[c.id]=c.rateToUSD; }
-  saveState(); renderAll();
-}
 
-/* ==== UI combos ==== */
-function fillCombos(){
-  // Filtros
-  const fCountry = byId("fCountry"); fCountry.innerHTML = '<option value="ALL">Todos</option>';
-  for(const c of COUNTRIES) fCountry.add(new Option(`${c.name} (${c.currency})`, c.id));
+    function formatCurrency(amount, currency = 'GTQ') {
+        const symbol = currency === 'GTQ' ? 'Q' : '$';
+        return symbol + ' ' + Number(amount || 0).toLocaleString('es-GT', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
 
-  const fSegment = byId("fSegment"); fSegment.innerHTML = '<option value="ALL">Todos</option>';
-  const segs = new Set(state.items.map(x=>x.segment)); for(const s of Array.from(segs).sort()) fSegment.add(new Option(s,s));
+    function formatCompact(amount, currencySymbol = 'Q') {
+        const n = Number(amount || 0);
+        const abs = Math.abs(n);
+        let text;
+        if (abs >= 1_000_000) {
+            text = (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+        } else if (abs >= 1_000) {
+            text = (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'k';
+        } else {
+            text = n.toFixed(0);
+        }
+        return `${currencySymbol} ${text}`;
+    }
 
-  const fLocation = byId("fLocation"); fLocation.innerHTML = '<option value="ALL">Todas</option>';
-  const locs = new Set(state.items.map(x=>x.location)); for(const s of Array.from(locs).sort()) fLocation.add(new Option(s,s));
+    function compactNumberOnly(value) {
+        const n = Number(value || 0);
+        const abs = Math.abs(n);
+        if (abs >= 1_000_000) {
+            return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+        } else if (abs >= 1_000) {
+            return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'k';
+        }
+        return n;
+    }
 
-  const fChannel = byId("fChannel"); fChannel.innerHTML = '<option value="ALL">Todos</option>';
-  const chs = new Set(state.items.map(x=>x.channel)); for(const s of Array.from(chs).sort()) fChannel.add(new Option(s,s));
+    function convertToUSD(amountGTQ) {
+        return amountGTQ / EXCHANGE_RATE;
+    }
 
-  const fYear = byId("fYear"); fYear.innerHTML = '<option value="ALL">Todos</option>';
-  const yrs = new Set(state.items.map(x=>x.year)); for(const y of Array.from(yrs).sort((a,b)=>b-a)) fYear.add(new Option(y,y));
+    function adjustDetailsForSelectedMonth(details, selectedMonth) {
+        if (!selectedMonth) return;
 
-  byId("fCountry").value = state.filters.country;
-  byId("fSegment").value = state.filters.segment;
-  byId("fLocation").value = state.filters.location;
-  byId("fChannel").value = state.filters.channel;
-  byId("fYear").value = state.filters.year;
-  byId("fKind").value = state.filters.kind;
-  byId("fCurrencyView").value = state.filters.currencyView;
+        details.forEach(d => {
+            let sumBudget = 0;
+            let sumExecuted = 0;
+            (d.monthly_data || []).forEach(md => {
+                if (md.month === selectedMonth) {
+                    sumBudget += Number(md.budget_amount || 0);
+                    sumExecuted += Number(md.executed_amount || 0);
+                } else {
+                    md.budget_amount = 0;
+                    md.executed_amount = 0;
+                }
+            });
+            d.total_budget_amount = sumBudget;
+            d.total_executed_amount = sumExecuted;
+            d.absolute_variance = sumBudget - sumExecuted;
+            d.variance_percentage = sumBudget > 0 ? (d.absolute_variance / sumBudget) * 100 : 0;
+        });
+    }
 
-  // Modal nuevo
-  const inCountry = byId("inCountry"); inCountry.innerHTML="";
-  for(const c of COUNTRIES) inCountry.add(new Option(c.name, c.id));
+    function recomputeDetailTotals(details) {
+        details.forEach(d => {
+            let tb = 0;
+            let te = 0;
+            (d.monthly_data || []).forEach(md => {
+                tb += Number(md.budget_amount || 0);
+                te += Number(md.executed_amount || 0);
+            });
+            d.total_budget_amount = tb;
+            d.total_executed_amount = te;
+            d.absolute_variance = tb - te;
+            d.variance_percentage = tb > 0 ? (d.absolute_variance / tb) * 100 : 0;
+        });
+    }
 
-  const inSegment = byId("inSegment"); inSegment.innerHTML="";
-  for(const s of SEGMENTOS) inSegment.add(new Option(s, s));
+    function buildAggregatedDataset(details) {
+        recomputeDetailTotals(details);
 
-  const inMonth = byId("inMonth"); inMonth.innerHTML=""; for(let i=1;i<=12;i++) inMonth.add(new Option(MONTHS[i-1], i));
-  byId("inYear").value = new Date().getFullYear();
-}
-function attachFilterEvents(){
-  byId("fCountry").onchange = e=>{ state.filters.country = e.target.value; renderAll(); };
-  byId("fSegment").onchange = e=>{ state.filters.segment = e.target.value; renderAll(); };
-  byId("fLocation").onchange = e=>{ state.filters.location = e.target.value; renderAll(); };
-  byId("fChannel").onchange = e=>{ state.filters.channel = e.target.value; renderAll(); };
-  byId("fYear").onchange = e=>{ state.filters.year = e.target.value; renderAll(); };
-  byId("fKind").onchange = e=>{ state.filters.kind = e.target.value; renderAll(); };
-  byId("fCurrencyView").onchange = e=>{ state.filters.currencyView = e.target.value; renderAll(); };
-}
+        let totalBudget = 0;
+        let totalExecuted = 0;
 
-/* ==== Tasas modal ==== */
-function renderRatesForm(){
-  const host = byId("ratesForm"); host.innerHTML="";
-  for(const c of COUNTRIES){
-    const v = state.rates[c.id] ?? c.rateToUSD;
-    host.insertAdjacentHTML("beforeend", `
-      <div class="col-7"><label class="form-label mb-1">${c.name} (${c.currency})</label>
-        <input type="number" step="0.0001" class="form-control" id="rate_${c.id}" value="${v}">
-      </div>
-      <div class="col-5"><label class="form-label mb-1">1 USD =</label>
-        <div class="form-control bg-light">${c.symbol} ${fmt(v)}</div>
-      </div>
-    `);
-  }
-}
-byId("saveRates").onclick = ()=>{
-  for(const c of COUNTRIES){
-    const val = parseFloat(byId(`rate_${c.id}`).value);
-    if(val>0) state.rates[c.id] = val;
-  }
-  saveState(); renderAll();
-};
+        details.forEach(d => {
+            totalBudget += Number(d.total_budget_amount || 0);
+            totalExecuted += Number(d.total_executed_amount || 0);
+        });
 
-/* ==== Alta ==== */
-function toggleModeUI(){
-  const mode = byId("inMode").value;
-  byId("unitWrapper").classList.toggle("d-none", mode!=="UNIT_COST");
-  byId("amountWrapper").classList.toggle("d-none", mode!=="MONTHLY_AMOUNT");
-}
-byId("inMode").onchange = toggleModeUI;
+        const totalVariance = totalBudget - totalExecuted;
+        const variancePct = totalBudget > 0 ? (totalVariance / totalBudget) * 100 : 0;
 
-byId("addForm").onsubmit = (ev)=>{
-  ev.preventDefault();
-  const country = byId("inCountry").value;
-  const year = Number(byId("inYear").value);
-  const month = Number(byId("inMonth").value);
-  const kind = byId("inKind").value;
-  const mode = byId("inMode").value;
+        const monthlyTotals = new Map();
+        details.forEach(d => {
+            (d.monthly_data || []).forEach(md => {
+                const key = md.month;
+                if (!monthlyTotals.has(key)) {
+                    monthlyTotals.set(key, {
+                        month: md.month,
+                        month_name: md.month_name,
+                        budget_amount: 0,
+                        executed_amount: 0
+                    });
+                }
+                const agg = monthlyTotals.get(key);
+                agg.budget_amount += Number(md.budget_amount || 0);
+                agg.executed_amount += Number(md.executed_amount || 0);
+            });
+        });
 
-  const item = {
-    id:uid(), country, year, month, kind,
-    segment: byId("inSegment").value,
-    location: byId("inLocation").value,
-    channel: byId("inChannel").value,
-    costCenter: byId("inCostCenter").value,
-    regional: byId("inRegional").value,
-    responsible: byId("inResponsible").value,
-    invType: byId("inInvType").value,
-    classification: byId("inClass").value,
-    company: byId("inCompany").value,
-    objective: byId("inObjective").value,
-    reviewComment: byId("inReviewComment").value,
-    description: byId("inDescription").value,
-    comment: byId("inComment").value,
-    generalComment: byId("inGeneralComment").value,
-    consolidatedAt: byId("inConsolidated").value || null,
-    pricingMode: mode,
-    unitCostLocal: null, qty:0, amountLocal:0, totalLocal:0
-  };
+        const monthly_data = MONTHS.map(m => {
+            const agg = monthlyTotals.get(m.month) || {
+                month: m.month,
+                month_name: m.name,
+                budget_amount: 0,
+                executed_amount: 0
+            };
+            if (!agg.month_name) agg.month_name = m.name;
+            return agg;
+        });
 
-  if(mode==="UNIT_COST"){
-    item.unitCostLocal = Number(byId("inUnitCost").value||0);
-    item.qty = Number(byId("inQty").value||0);
-    item.totalLocal = item.unitCostLocal * item.qty;
-  }else{
-    item.amountLocal = Number(byId("inAmount").value||0);
-    item.totalLocal = item.amountLocal;
-  }
+        return {
+            total_budget: totalBudget,
+            total_executed: totalExecuted,
+            total_variance: totalVariance,
+            variance_percentage: variancePct,
+            monthly_data,
+            expense_details: details
+        };
+    }
 
-  state.items.unshift(item);
-  saveState();
-  bootstrap.Modal.getInstance(document.getElementById("addModal")).hide();
-  fillCombos();
-  renderAll();
-};
+    if (Chart && Chart.register) {
+        Chart.register(ChartDataLabels);
+    }
 
-/* ==== Filtro y KPIs ==== */
-function getFiltered(){
-  return state.items.filter(x=>{
-    if(state.filters.country!=="ALL" && x.country!==state.filters.country) return false;
-    if(state.filters.segment!=="ALL" && x.segment!==state.filters.segment) return false;
-    if(state.filters.location!=="ALL" && x.location!==state.filters.location) return false;
-    if(state.filters.channel!=="ALL" && x.channel!==state.filters.channel) return false;
-    if(state.filters.year!=="ALL" && x.year!==Number(state.filters.year)) return false;
-    if(state.filters.kind!=="ALL" && x.kind!==state.filters.kind) return false;
-    return true;
-  });
-}
-function sumLocal(list){ return list.reduce((a,b)=>a+(Number(b.totalLocal)||0),0); }
-function renderKPIs(data){
-  const totalLocal = sumLocal(data);
-  const totalUSD = data.reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
-  const invLocal = sumLocal(data.filter(x=>x.kind==="INVERSION"));
-  const gasLocal = sumLocal(data.filter(x=>x.kind==="GASTO"));
-  const invUSD = data.filter(x=>x.kind==="INVERSION").reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
-  const gasUSD = data.filter(x=>x.kind==="GASTO").reduce((a,b)=>a+toUSD(b.country,b.totalLocal||0),0);
+    /* ===================== DATOS MOCK GASTOS ===================== */
+    const RAW_EXPENSE_DETAILS = [
+        {
+            classification_code: '6001',
+            expense_type: 'Sueldos y salarios',
+            comment: 'Gasto operativo fijo de nómina',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Operativo',
+            location: 'Planta Central',
+            department: 'RRHH',
+            costCenter: 'RRHH GT',
+            monthly_data: buildMonthlySeries(120000, 3000, 4000)
+        },
+        {
+            classification_code: '6100',
+            expense_type: 'Servicios básicos',
+            comment: 'Luz, agua, internet y telefonía',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Operativo',
+            location: 'Oficinas Centrales',
+            department: 'Administración',
+            costCenter: 'ADMIN GT',
+            monthly_data: buildMonthlySeries(45000, 1500, 2500)
+        },
+        {
+            classification_code: '6200',
+            expense_type: 'Gastos de mercadeo',
+            comment: 'Campañas, activaciones y materiales POP',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Comercial',
+            location: 'Regional',
+            department: 'Marketing',
+            costCenter: 'MKT GT',
+            monthly_data: buildMonthlySeries(70000, 5000, 6000)
+        },
+        {
+            classification_code: '6300',
+            expense_type: 'Mantenimiento de flota',
+            comment: 'Repuestos, talleres y neumáticos',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Logística',
+            location: 'Flota',
+            department: 'Logística',
+            costCenter: 'LOG GT',
+            monthly_data: buildMonthlySeries(50000, 2000, 3000)
+        }
+    ];
 
-  const cv = state.filters.currencyView;
-  byId("kpiTotalMain").textContent = cv==="USD" ? `$ ${fmt(totalUSD)}` : `${fmt(totalLocal)} (local)`;
-  byId("kpiTotalSub").textContent = `USD: $ ${fmt(totalUSD)} · Local: ${fmt(totalLocal)}`;
+    /* ===================== ESTADO GASTOS ===================== */
+    let monthlyChart = null;
+    let isExecutedView = false;
 
-  byId("kpiInvMain").textContent = cv==="USD" ? `$ ${fmt(invUSD)}` : `${fmt(invLocal)} (local)`;
-  byId("kpiInvSub").textContent  = `USD: $ ${fmt(invUSD)} · Local: ${fmt(invLocal)}`;
-
-  byId("kpiGasMain").textContent = cv==="USD" ? `$ ${fmt(gasUSD)}` : `${fmt(gasLocal)} (local)`;
-  byId("kpiGasSub").textContent  = `USD: $ ${fmt(gasUSD)} · Local: ${fmt(gasLocal)}`;
-
-  byId("kpiCount").textContent = data.length;
-}
-
-/* ==== Tabla ==== */
-function countryName(id){ return (COUNTRIES.find(x=>x.id===id)||{}).name||id; }
-function renderTable(data){
-  const tb = byId("tblBody"); tb.innerHTML="";
-  if(!data.length){ byId("empty").classList.remove("d-none"); return; }
-  byId("empty").classList.add("d-none");
-
-  const showLocal = state.filters.currencyView!=="USD";
-  const showUSD = state.filters.currencyView!=="LOCAL";
-
-  data.slice(0,1000).forEach((r,idx)=>{
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${idx+1}</td>
-      <td><span class="badge bg-light text-dark">${countryName(r.country)}</span></td>
-      <td><span class="badge badge-seg">${r.segment}</span></td>
-      <td>${r.location||"-"}</td>
-      <td>${r.channel||"-"}</td>
-      <td>${monthLabel(r.year,r.month)}</td>
-      <td>${r.kind==="INVERSION"?'<span class="pill inv">Inversión</span>':'<span class="pill gas">Gasto</span>'}</td>
-      <td class="text-end">${showLocal? sym(r.country)+' '+fmt(r.totalLocal): '—'}</td>
-      <td class="text-end">${showUSD? '$ '+fmt(toUSD(r.country,r.totalLocal)): '—'}</td>
-    `;
-    tr.onclick = ()=>{
-      const d = document.createElement("tr");
-      d.classList.add("detail-row");
-      d.innerHTML = `
-        <td colspan="9">
-          <div class="card card-body">
-            <div class="row small">
-              <div class="col-md-3"><b>Centro de costo:</b> ${r.costCenter||'-'}</div>
-              <div class="col-md-3"><b>Gerente regional:</b> ${r.regional||'-'}</div>
-              <div class="col-md-3"><b>Responsable:</b> ${r.responsible||'-'}</div>
-              <div class="col-md-3"><b>Empresa:</b> ${r.company||'-'}</div>
-              <div class="col-md-3 mt-2"><b>Tipo:</b> ${r.invType||'-'}</div>
-              <div class="col-md-3 mt-2"><b>Clasificación:</b> ${r.classification||'-'}</div>
-              <div class="col-md-3 mt-2"><b>Objetivo:</b> ${r.objective||'-'}</div>
-              <div class="col-md-3 mt-2"><b>Consolidación:</b> ${r.consolidatedAt||'-'}</div>
-              <div class="col-12 mt-2"><b>Descripción:</b> ${r.description||'-'}</div>
-              <div class="col-12 mt-2"><b>Comentario:</b> ${r.comment||'-'}</div>
-              <div class="col-12 mt-2"><b>Comentario general:</b> ${r.generalComment||'-'}</div>
-              <div class="col-12 mt-2"><b>Comentario Rev:</b> ${r.reviewComment||'-'}</div>
-            </div>
-          </div>
-        </td>`;
-      if(tr.nextSibling && tr.nextSibling.classList.contains("detail-row")) tr.nextSibling.remove();
-      else tr.after(d);
+    let currentFilters = {
+        year: new Date().getFullYear(),
+        month: null,
+        classification: '',
+        country: '',
+        company: '',
+        segment: '',
+        location: '',
+        department: '',
+        costCenter: ''
     };
-    tb.appendChild(tr);
-  });
-}
 
-/* ==== Charts ==== */
-let chartByCountry, chartBySegment, chartTrend, chartKind;
-function rebuildChart(ref, canvas, type, data, options){ if(ref) ref.destroy(); return new Chart(canvas,{type,data,options}); }
+    let allExpenseDetails = [];
+    let pagedExpenseDetails = [];
+    let currentPage = 1;
+    let totalPages = 1;
+    let pageSize = 10;
+    let sortField = 'total_budget_amount';
+    let sortDirection = 'desc';
 
-const PAL = {
-  primary:  getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#E81D2C',
-  secondary:getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim()|| '#3E171B',
-  accent:   getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()   || '#A1CE5E'
-};
-const hexToRgba = (hex,a=1)=>{const h=hex.replace('#','');const b=parseInt(h,16);const r=(b>>16)&255,g=(b>>8)&255,bb=b&255;return `rgba(${r},${g},${bb},${a})`;};
-const GRID = hexToRgba(PAL.secondary,0.18), TICK = PAL.secondary, LEG = PAL.secondary;
+    /* ===================== FUNCIONES GASTOS ===================== */
 
-function renderCharts(data){
-  // País
-  const byCountry = {};
-  for(const r of data){ byCountry[r.country]=(byCountry[r.country]||0)+toUSD(r.country,r.totalLocal||0); }
-  const cLabels = Object.keys(byCountry).map(k=>countryName(k));
-  const cValues = Object.keys(byCountry).map(k=>Math.max(0,byCountry[k]));
-  chartByCountry = rebuildChart(chartByCountry, byId("chartByCountry"), "bar",
-    {labels:cLabels, datasets:[{label:"USD", data:cValues, backgroundColor:hexToRgba(PAL.primary,.25), borderColor:PAL.primary, borderWidth:2}]},
-    {responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:LEG}}}, scales:{x:{ticks:{color:TICK},grid:{color:GRID}}, y:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}}}
-  );
+    function showLoading(show) {
+        document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        document.getElementById('kpiSection').style.display = show ? 'none' : 'flex';
+    }
 
-  // Segmento (dona)
-  const bySeg = {};
-  for(const r of data){ bySeg[r.segment]=(bySeg[r.segment]||0)+toUSD(r.country,r.totalLocal||0); }
-  const sLabels = Object.keys(bySeg), sValues = Object.values(bySeg).map(v=>Math.max(0,v));
-  const cyc=[PAL.primary,PAL.secondary,PAL.accent];
-  const bg=sValues.map((_,i)=>hexToRgba(cyc[i%3],.35)), br=sValues.map((_,i)=>cyc[i%3]);
-  chartBySegment = rebuildChart(chartBySegment, byId("chartBySegment"), "doughnut",
-    {labels:sLabels, datasets:[{data:sValues, backgroundColor:bg, borderColor:br, borderWidth:2}]},
-    {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:LEG}}}}
-  );
+    function populateYears() {
+        const yearSelect = document.getElementById('yearFilter');
+        const currentYear = new Date().getFullYear();
+        const maxYear = Math.max(currentYear, 2026);
+        const minYear = maxYear - 3;
 
-  // Tendencia mensual
-  const mapMonth={};
-  for(const r of data){ const k=`${r.year}-${String(r.month).padStart(2,"0")}`; mapMonth[k]=(mapMonth[k]||0)+toUSD(r.country,r.totalLocal||0); }
-  const keys=Object.keys(mapMonth).sort();
-  const tLabels = keys.map(k=>{const [y,m]=k.split("-").map(Number); return `${MONTHS[m-1].slice(0,3)} ${String(y).slice(-2)}`;});
-  const tValues = keys.map(k=>Math.max(0,mapMonth[k]));
-  chartTrend = rebuildChart(chartTrend, byId("chartTrend"), "line",
-    {labels:tLabels, datasets:[{label:"USD", data:tValues, borderColor:PAL.primary, backgroundColor:hexToRgba(PAL.primary,.15), borderWidth:3, pointRadius:3, tension:.25, fill:false}]},
-    {responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:LEG}}}, scales:{x:{ticks:{color:TICK},grid:{color:GRID}}, y:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}}}
-  );
+        yearSelect.innerHTML = '';
 
-  // Inversión vs Gasto
-  let inv=0, gas=0;
-  for(const r of data){ if(r.kind==="INVERSION") inv+=toUSD(r.country,r.totalLocal||0); else if(r.kind==="GASTO") gas+=toUSD(r.country,r.totalLocal||0); }
-  chartKind = rebuildChart(chartKind, byId("chartKind"), "bar",
-    {labels:["Inversión","Gasto"], datasets:[{label:"USD", data:[Math.max(0,inv),Math.max(0,gas)], backgroundColor:[hexToRgba(PAL.accent,.35),hexToRgba(PAL.primary,.35)], borderColor:[PAL.accent,PAL.primary], borderWidth:2}]},
-    {responsive:true, maintainAspectRatio:false, indexAxis:"y", plugins:{legend:{labels:{color:LEG}}}, scales:{x:{beginAtZero:true,ticks:{color:TICK},grid:{color:GRID}}, y:{ticks:{color:TICK},grid:{color:GRID}}}}
-  );
-}
+        for (let year = maxYear; year >= minYear; year--) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            if (year === currentYear) option.selected = true;
+            yearSelect.appendChild(option);
+        }
 
-/* ==== Render All ==== */
-function renderAll(){
-  for(const c of COUNTRIES){ c.rateToUSD = state.rates[c.id] || c.rateToUSD; }
-  const data = getFiltered();
-  renderKPIs(data);
-  renderTable(data);
-  renderCharts(data);
-}
+        currentFilters.year = parseInt(yearSelect.value);
+    }
 
-/* ==== Rates form ==== */
-function renderRatesForm(){ /* ya definido arriba, se re-declara para claridad */ }
+    function populateFiltersFromData() {
+        const classificationSelect = document.getElementById('classificationFilter');
+        const countrySelect = document.getElementById('countryFilter');
+        const companySelect = document.getElementById('companyFilter');
+        const segmentSelect = document.getElementById('segmentFilter');
+        const locationSelect = document.getElementById('locationFilter');
+        const departmentSelect = document.getElementById('departmentFilter');
+        const costCenterSelect = document.getElementById('costCenterFilter');
 
-/* ==== Bootstrap ==== */
-byId("seedBtn").onclick = seedDemo;
-byId("inMode").addEventListener("change", toggleModeUI);
+        const classifications = new Map();
+        const countries = new Set();
+        const companies = new Set();
+        const segments = new Set();
+        const locations = new Set();
+        const departments = new Set();
+        const costCenters = new Set();
 
-loadState();
-if(!state.items.length){ seedDemo(); }
-fillCombos();
-attachFilterEvents();
-renderRatesForm();
-toggleModeUI();
-renderAll();
+        RAW_EXPENSE_DETAILS.forEach(d => {
+            classifications.set(d.classification_code, `${d.classification_code} - ${d.expense_type}`);
+            countries.add(d.country);
+            companies.add(d.company);
+            segments.add(d.segment);
+            locations.add(d.location);
+            departments.add(d.department);
+            costCenters.add(d.costCenter);
+        });
+
+        classificationSelect.innerHTML = '<option value="">Todas</option>';
+        classifications.forEach((label, code) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = label;
+            classificationSelect.appendChild(opt);
+        });
+
+        function fillSelect(select, set, labelAll) {
+            select.innerHTML = `<option value="">${labelAll}</option>`;
+            Array.from(set).forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                select.appendChild(opt);
+            });
+        }
+
+        fillSelect(countrySelect, countries, 'Todos');
+        fillSelect(companySelect, companies, 'Todas');
+        fillSelect(segmentSelect, segments, 'Todos');
+        fillSelect(locationSelect, locations, 'Todas');
+        fillSelect(departmentSelect, departments, 'Todos');
+        fillSelect(costCenterSelect, costCenters, 'Todos');
+    }
+
+    function toggleView() {
+        isExecutedView = document.getElementById('viewToggle').checked;
+
+        document.getElementById('executedAlert').style.display = isExecutedView ? 'block' : 'none';
+        document.getElementById('executedCard').style.display = isExecutedView ? 'block' : 'none';
+        document.getElementById('varianceCard').style.display = isExecutedView ? 'block' : 'none';
+
+        document.getElementById('chartTitle').textContent =
+            isExecutedView
+                ? 'Comparación mensual: Presupuesto vs Ejecutado de Gastos'
+                : 'Comparación mensual: Presupuesto de Gastos';
+
+        document.getElementById('tableTitle').textContent =
+            isExecutedView
+                ? 'Detalle comparativo de gastos por cuenta contable'
+                : 'Detalle de presupuesto de gastos por cuenta contable';
+
+        const budgetFilters = document.querySelectorAll('.budget-only-filter');
+        budgetFilters.forEach(f => f.style.display = isExecutedView ? 'none' : 'block');
+
+        loadDashboardData();
+    }
+
+    function loadDashboardData() {
+        showLoading(true);
+
+        setTimeout(() => {
+            let filtered = RAW_EXPENSE_DETAILS.filter(d => {
+                if (currentFilters.classification && d.classification_code !== currentFilters.classification) return false;
+                if (currentFilters.country && d.country !== currentFilters.country) return false;
+                if (currentFilters.company && d.company !== currentFilters.company) return false;
+                if (currentFilters.segment && d.segment !== currentFilters.segment) return false;
+                if (currentFilters.location && d.location !== currentFilters.location) return false;
+                if (currentFilters.department && d.department !== currentFilters.department) return false;
+                if (currentFilters.costCenter && d.costCenter !== currentFilters.costCenter) return false;
+                return true;
+            }).map(d => JSON.parse(JSON.stringify(d)));
+
+            if (currentFilters.month) {
+                adjustDetailsForSelectedMonth(filtered, currentFilters.month);
+            }
+
+            const aggregated = buildAggregatedDataset(filtered);
+            updateDashboard(aggregated);
+
+            showLoading(false);
+        }, 200);
+    }
+
+    function updateDashboard(data) {
+        const totalBudget = data.total_budget || 0;
+        const totalExecuted = data.total_executed || 0;
+        const totalVariance = data.total_variance || 0;
+        const variancePct = data.variance_percentage || 0;
+
+        document.getElementById('totalBudgetCompact').textContent = formatCompact(totalBudget);
+        document.getElementById('totalBudget').textContent = formatCurrency(totalBudget);
+        document.getElementById('totalBudgetUSD').textContent =
+            formatCurrency(convertToUSD(totalBudget), 'USD');
+
+        if (isExecutedView) {
+            document.getElementById('totalExecutedCompact').textContent = formatCompact(totalExecuted);
+            document.getElementById('totalExecuted').textContent = formatCurrency(totalExecuted);
+            document.getElementById('totalExecutedUSD').textContent =
+                formatCurrency(convertToUSD(totalExecuted), 'USD');
+
+            const varianceClass = totalVariance >= 0 ? 'positive-variance' : 'negative-variance';
+
+            document.getElementById('totalVarianceCompact').textContent = formatCompact(totalVariance);
+            const varianceEl = document.getElementById('totalVariance');
+            const varianceUsdEl = document.getElementById('totalVarianceUSD');
+            const variancePctEl = document.getElementById('variancePercentage');
+
+            varianceEl.textContent = formatCurrency(totalVariance);
+            varianceUsdEl.textContent = formatCurrency(convertToUSD(totalVariance), 'USD');
+            variancePctEl.textContent = `${variancePct.toFixed(2)}%`;
+
+            varianceEl.className = `kpi-value ${varianceClass}`;
+            varianceUsdEl.className = `kpi-value-usd ${varianceClass}`;
+            variancePctEl.className = `kpi-percentage ${varianceClass}`;
+        }
+
+        updateMonthlyChart(data.monthly_data || []);
+
+        allExpenseDetails = data.expense_details || [];
+
+        applySorting();
+        applyPagination();
+        renderTable();
+        renderMonthlyTotals(allExpenseDetails);
+    }
+
+    function updateMonthlyChart(monthlyData) {
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        if (monthlyChart) monthlyChart.destroy();
+
+        const labels = monthlyData.map(m => m.month_name);
+        const budgetData = monthlyData.map(m => m.budget_amount);
+        const executedData = monthlyData.map(m => m.executed_amount || 0);
+
+        const datasets = isExecutedView
+            ? [
+                {
+                    label: 'Presupuesto de gastos',
+                    data: budgetData,
+                    backgroundColor: '#3E171B'
+                },
+                {
+                    label: 'Gasto ejecutado',
+                    data: executedData,
+                    backgroundColor: '#A1CE5E'
+                }
+            ]
+            : [
+                {
+                    label: 'Presupuesto de gastos',
+                    data: budgetData,
+                    backgroundColor: '#3E171B'
+                }
+            ];
+
+        monthlyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const v = context.parsed.y || 0;
+                                return `${context.dataset.label}: ${formatCurrency(v)}`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        formatter: function (value) {
+                            if (!value) return '';
+                            return compactNumberOnly(value);
+                        },
+                        font: {
+                            size: 10,
+                            weight: '600'
+                        },
+                        color: '#3E171B',
+                        clamp: true,
+                        clip: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (value) => compactNumberOnly(value)
+                        }
+                    }
+                }
+            }
+        });
+
+        const totalBudget = budgetData.reduce((s, v) => s + (v || 0), 0);
+        const totalExecuted = executedData.reduce((s, v) => s + (v || 0), 0);
+
+        document.getElementById('chartBudgetSummary').textContent =
+            `Presupuesto: ${formatCompact(totalBudget)}`;
+
+        const execSpan = document.getElementById('chartExecutedSummary');
+        if (isExecutedView) {
+            execSpan.style.display = 'inline';
+            execSpan.textContent = `| Ejecutado: ${formatCompact(totalExecuted)}`;
+        } else {
+            execSpan.style.display = 'none';
+        }
+
+        const caption = document.getElementById('chartCaption');
+        caption.textContent = isExecutedView
+            ? 'Cada barra muestra el presupuesto vs gasto ejecutado mensual en formato compacto.'
+            : 'Cada barra muestra el presupuesto mensual de gastos en formato compacto.';
+    }
+
+    function applySorting() {
+        const field = sortField;
+        const direction = sortDirection;
+
+        allExpenseDetails.sort((a, b) => {
+            const av = Number(a[field] || 0);
+            const bv = Number(b[field] || 0);
+
+            if (direction === 'asc') {
+                return av - bv;
+            } else {
+                return bv - av;
+            }
+        });
+    }
+
+    function applyPagination() {
+        pageSize = parseInt(document.getElementById('pageSize').value) || 10;
+        totalPages = Math.max(1, Math.ceil(allExpenseDetails.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * pageSize;
+        const end = start + pageSize;
+        pagedExpenseDetails = allExpenseDetails.slice(start, end);
+
+        const summary = document.getElementById('tableSummary');
+        const from = allExpenseDetails.length === 0 ? 0 : start + 1;
+        const to = Math.min(end, allExpenseDetails.length);
+
+        summary.textContent = `Mostrando ${from}-${to} de ${allExpenseDetails.length} cuentas de gastos`;
+        document.getElementById('currentPageLabel').textContent = `${currentPage} / ${totalPages}`;
+    }
+
+    function buildDetailInnerTable(e) {
+        const monthly = e.monthly_data || [];
+        let rowsHtml = '';
+        let totalBudget = 0;
+        let totalExecuted = 0;
+
+        for (let i = 0; i < MONTHS.length; i++) {
+            const m = MONTHS[i];
+            const md = monthly.find(x => x.month === m.month) || {
+                month: m.month,
+                month_name: m.name,
+                budget_amount: 0,
+                executed_amount: 0
+            };
+
+            const b = Number(md.budget_amount || 0);
+            const ex = Number(md.executed_amount || 0);
+            const varMonth = b - ex;
+            const varPctMonth = b > 0 ? (varMonth / b) * 100 : 0;
+            const varianceClass = varMonth >= 0 ? 'positive-variance' : 'negative-variance';
+
+            totalBudget += b;
+            totalExecuted += ex;
+
+            rowsHtml += `
+                <tr>
+                    <td>${m.name}</td>
+                    <td class="text-end">${formatCurrency(b)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(b), 'USD')}</td>
+                    ${isExecutedView ? `
+                    <td class="text-end">${formatCurrency(ex)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(ex), 'USD')}</td>
+                    <td class="text-end ${varianceClass}">${formatCurrency(varMonth)} (${varPctMonth.toFixed(1)}%)</td>
+                    ` : `
+                    <td class="text-end">-</td>
+                    <td class="text-end">-</td>
+                    <td class="text-end">-</td>
+                    `}
+                </tr>
+            `;
+        }
+
+        const totalVar = totalBudget - totalExecuted;
+        const totalVarPct = totalBudget > 0 ? (totalVar / totalBudget) * 100 : 0;
+        const totalVarClass = totalVar >= 0 ? 'positive-variance' : 'negative-variance';
+
+        rowsHtml += `
+            <tr class="fw-bold">
+                <td>Total año</td>
+                <td class="text-end">${formatCurrency(totalBudget)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalBudget), 'USD')}</td>
+                ${isExecutedView ? `
+                <td class="text-end">${formatCurrency(totalExecuted)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalExecuted), 'USD')}</td>
+                <td class="text-end ${totalVarClass}">${formatCurrency(totalVar)} (${totalVarPct.toFixed(1)}%)</td>
+                ` : `
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                `}
+            </tr>
+        `;
+
+        return `
+            <div class="table-responsive">
+                <table class="table table-sm detail-inner-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th class="text-end">Ppto (GTQ)</th>
+                            <th class="text-end">Ppto (USD)</th>
+                            <th class="text-end">${isExecutedView ? 'Ejec (GTQ)' : 'Ejec (GTQ)'}</th>
+                            <th class="text-end">${isExecutedView ? 'Ejec (USD)' : 'Ejec (USD)'}</th>
+                            <th class="text-end">Variación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function renderTable() {
+        const thead = document.getElementById('tableHeaders');
+        const tbody = document.getElementById('expensesTableBody');
+
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        if (isExecutedView) {
+            thead.innerHTML = `
+                <tr>
+                    <th style="width:40px;"></th>
+                    <th>Código</th>
+                    <th>Cuenta de Gasto</th>
+                    <th>Comentario</th>
+                    <th class="text-end">Total Ppto (GTQ)</th>
+                    <th class="text-end">Total Ppto (USD)</th>
+                    <th class="text-end">Total Ejec (GTQ)</th>
+                    <th class="text-end">Total Ejec (USD)</th>
+                    <th class="text-end">Variación</th>
+                    <th class="text-end">Variación %</th>
+                </tr>`;
+        } else {
+            thead.innerHTML = `
+                <tr>
+                    <th style="width:40px;"></th>
+                    <th>Código</th>
+                    <th>Cuenta de Gasto</th>
+                    <th>Comentario</th>
+                    <th class="text-end">Total Ppto (GTQ)</th>
+                    <th class="text-end">Total Ppto (USD)</th>
+                </tr>`;
+        }
+
+        pagedExpenseDetails.forEach(e => {
+            const safeCodeId = (e.classification_code || '').replace(/[^a-zA-Z0-9]/g, '_');
+            const detailRowId = `detail_${safeCodeId}`;
+
+            const totalBudget = Number(e.total_budget_amount || 0);
+            const totalExecuted = Number(e.total_executed_amount || 0);
+            const variance = Number(e.absolute_variance || 0);
+            const variancePct = Number(e.variance_percentage || 0);
+
+            const varianceClass = variance >= 0 ? 'positive-variance' : 'negative-variance';
+
+            const headerCellsExecuted = isExecutedView
+                ? `
+                    <td class="text-end"><strong>${formatCurrency(totalBudget)}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(convertToUSD(totalBudget), 'USD')}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(totalExecuted)}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(convertToUSD(totalExecuted), 'USD')}</strong></td>
+                    <td class="text-end ${varianceClass}"><strong>${formatCurrency(variance)} (${variancePct.toFixed(1)}%)</strong></td>
+                `
+                : `
+                    <td class="text-end"><strong>${formatCurrency(totalBudget)}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(convertToUSD(totalBudget), 'USD')}</strong></td>
+                `;
+
+            const rowHtml = `
+                <tr class="summary-row">
+                    <td class="text-center">
+                        <button type="button" class="group-toggle-btn" data-target="${detailRowId}" aria-label="Ver detalle">
+                            +
+                        </button>
+                    </td>
+                    <td>${e.classification_code}</td>
+                    <td>${e.expense_type}</td>
+                    <td>${e.comment || ''}</td>
+                    ${headerCellsExecuted}
+                </tr>
+                <tr class="detail-row" id="${detailRowId}" style="display:none;">
+                    <td colspan="${isExecutedView ? 10 : 6}">
+                        ${buildDetailInnerTable(e)}
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+    }
+
+    function renderMonthlyTotals(expenseDetails) {
+        const container = document.getElementById('monthlyTotalsContainer');
+        container.innerHTML = '';
+
+        if (!expenseDetails || expenseDetails.length === 0) return;
+
+        const monthlyTotals = [];
+        for (let i = 0; i < MONTHS.length; i++) {
+            const m = MONTHS[i];
+            monthlyTotals.push({ month: m.month, name: m.name, budget: 0, executed: 0 });
+        }
+
+        expenseDetails.forEach(e => {
+            (e.monthly_data || []).forEach(md => {
+                const idx = md.month - 1;
+                if (idx >= 0 && idx < monthlyTotals.length) {
+                    monthlyTotals[idx].budget += Number(md.budget_amount || 0);
+                    monthlyTotals[idx].executed += Number(md.executed_amount || 0);
+                }
+            });
+        });
+
+        let rowsHtml = '';
+        monthlyTotals.forEach(mt => {
+            const varMonth = mt.budget - mt.executed;
+            const varPct = mt.budget > 0 ? (varMonth / mt.budget) * 100 : 0;
+            const varClass = varMonth >= 0 ? 'positive-variance' : 'negative-variance';
+
+            rowsHtml += `
+                <tr>
+                    <td>${mt.name}</td>
+                    <td class="text-end">${formatCurrency(mt.budget)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(mt.budget), 'USD')}</td>
+                    ${isExecutedView ? `
+                    <td class="text-end">${formatCurrency(mt.executed)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(mt.executed), 'USD')}</td>
+                    <td class="text-end ${varClass}">${formatCurrency(varMonth)} (${varPct.toFixed(1)}%)</td>
+                    ` : `
+                    <td class="text-end">-</td>
+                    <td class="text-end">-</td>
+                    <td class="text-end">-</td>
+                    `}
+                </tr>
+            `;
+        });
+
+        const totalsBudget = monthlyTotals.reduce((s, x) => s + x.budget, 0);
+        const totalsExecuted = monthlyTotals.reduce((s, x) => s + x.executed, 0);
+        const totalsVar = totalsBudget - totalsExecuted;
+        const totalsVarPct = totalsBudget > 0 ? (totalsVar / totalsBudget) * 100 : 0;
+        const totalsVarClass = totalsVar >= 0 ? 'positive-variance' : 'negative-variance';
+
+        rowsHtml += `
+            <tr class="fw-bold">
+                <td>Total</td>
+                <td class="text-end">${formatCurrency(totalsBudget)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalsBudget), 'USD')}</td>
+                ${isExecutedView ? `
+                <td class="text-end">${formatCurrency(totalsExecuted)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalsExecuted), 'USD')}</td>
+                <td class="text-end ${totalsVarClass}">${formatCurrency(totalsVar)} (${totalsVarPct.toFixed(1)}%)</td>
+                ` : `
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                `}
+            </tr>
+        `;
+
+        container.innerHTML = `
+            <div class="totals-section">
+                <div class="totals-section-title">Totales generales de gastos por mes</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead style="background-color:#3E171B;color:#fff;">
+                            <tr>
+                                <th>Mes</th>
+                                <th class="text-end">Ppto (GTQ)</th>
+                                <th class="text-end">Ppto (USD)</th>
+                                <th class="text-end">${isExecutedView ? 'Ejec (GTQ)' : 'Ejec (GTQ)'}</th>
+                                <th class="text-end">${isExecutedView ? 'Ejec (USD)' : 'Ejec (USD)'}</th>
+                                <th class="text-end">Variación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById('expensesTable');
+        const wb = XLSX.utils.table_to_book(table, { sheet: "Gastos" });
+        XLSX.writeFile(wb, `Dashboard_Gastos_${currentFilters.year}.xlsx`);
+    }
+
+    function toggleChartFullscreen() {
+        const section = document.getElementById('chartSection');
+        const overlay = document.getElementById('chartOverlay');
+        const isFs = !section.classList.contains('fullscreen');
+
+        if (isFs) {
+            section.classList.add('fullscreen');
+            overlay.style.display = 'block';
+        } else {
+            section.classList.remove('fullscreen');
+            overlay.style.display = 'none';
+        }
+    }
+
+    /* ===================== DATOS MOCK INVERSIONES ===================== */
+    const RAW_INVESTMENT_DETAILS = [
+        {
+            investment_code: 'CAPEX-100',
+            investment_name: 'Ampliación Planta Guatemala',
+            comment: 'Incremento de capacidad de producción',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Industrial',
+            location: 'Planta Central',
+            department: 'Operaciones',
+            costCenter: 'OP GT',
+            monthly_data: buildMonthlySeries(200000, 8000, 15000)
+        },
+        {
+            investment_code: 'CAPEX-200',
+            investment_name: 'Nueva Flota Refrigerada',
+            comment: 'Renovación camiones refrigerados',
+            country: 'Guatemala',
+            company: 'DISAR GT',
+            segment: 'Logística',
+            location: 'Flota',
+            department: 'Logística',
+            costCenter: 'LOG GT',
+            monthly_data: buildMonthlySeries(150000, 6000, 12000)
+        },
+        {
+            investment_code: 'CAPEX-300',
+            investment_name: 'Implementación ERP Regional',
+            comment: 'Proyecto SAP / ERP multi-país',
+            country: 'Regional',
+            company: 'DISAR REG',
+            segment: 'Corporativo',
+            location: 'Oficina Regional',
+            department: 'Finanzas',
+            costCenter: 'FIN REG',
+            monthly_data: buildMonthlySeries(180000, 7000, 10000)
+        }
+    ];
+
+    /* ===================== ESTADO INVERSIONES ===================== */
+    let invGaugeChart = null;
+    let invQuarterlyChart = null;
+
+    let invCurrentFilters = {
+        year: new Date().getFullYear(),
+        month: null,
+        classification: '',
+        country: '',
+        company: '',
+        segment: '',
+        location: '',
+        department: '',
+        costCenter: ''
+    };
+
+    let invAllDetails = [];
+    let invPagedDetails = [];
+    let invCurrentPage = 1;
+    let invTotalPages = 1;
+    let invPageSize = 10;
+    let invSortField = 'total_budget_amount';
+    let invSortDirection = 'desc';
+
+    /* ===================== FUNCIONES INVERSIONES ===================== */
+
+    function populateInvYears() {
+        const yearSelect = document.getElementById('invYearFilter');
+        const currentYear = new Date().getFullYear();
+        const maxYear = Math.max(currentYear, 2026);
+        const minYear = maxYear - 3;
+
+        yearSelect.innerHTML = '';
+
+        for (let year = maxYear; year >= minYear; year--) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            if (year === currentYear) option.selected = true;
+            yearSelect.appendChild(option);
+        }
+
+        invCurrentFilters.year = parseInt(yearSelect.value);
+    }
+
+    function populateInvFiltersFromData() {
+        const classificationSelect = document.getElementById('invClassificationFilter');
+        const countrySelect = document.getElementById('invCountryFilter');
+        const companySelect = document.getElementById('invCompanyFilter');
+        const segmentSelect = document.getElementById('invSegmentFilter');
+        const locationSelect = document.getElementById('invLocationFilter');
+        const departmentSelect = document.getElementById('invDepartmentFilter');
+        const costCenterSelect = document.getElementById('invCostCenterFilter');
+
+        const classifications = new Map();
+        const countries = new Set();
+        const companies = new Set();
+        const segments = new Set();
+        const locations = new Set();
+        const departments = new Set();
+        const costCenters = new Set();
+
+        RAW_INVESTMENT_DETAILS.forEach(d => {
+            classifications.set(d.investment_code, `${d.investment_code} - ${d.investment_name}`);
+            countries.add(d.country);
+            companies.add(d.company);
+            segments.add(d.segment);
+            locations.add(d.location);
+            departments.add(d.department);
+            costCenters.add(d.costCenter);
+        });
+
+        classificationSelect.innerHTML = '<option value="">Todos</option>';
+        classifications.forEach((label, code) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = label;
+            classificationSelect.appendChild(opt);
+        });
+
+        function fillSelect(select, set, labelAll) {
+            select.innerHTML = `<option value="">${labelAll}</option>`;
+            Array.from(set).forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                select.appendChild(opt);
+            });
+        }
+
+        fillSelect(countrySelect, countries, 'Todos');
+        fillSelect(companySelect, companies, 'Todas');
+        fillSelect(segmentSelect, segments, 'Todos');
+        fillSelect(locationSelect, locations, 'Todas');
+        fillSelect(departmentSelect, departments, 'Todos');
+        fillSelect(costCenterSelect, costCenters, 'Todos');
+    }
+
+    function loadInvestmentsDashboardData() {
+        // Filtrado básico similar a gastos
+        let filtered = RAW_INVESTMENT_DETAILS.filter(d => {
+            if (invCurrentFilters.classification && d.investment_code !== invCurrentFilters.classification) return false;
+            if (invCurrentFilters.country && d.country !== invCurrentFilters.country) return false;
+            if (invCurrentFilters.company && d.company !== invCurrentFilters.company) return false;
+            if (invCurrentFilters.segment && d.segment !== invCurrentFilters.segment) return false;
+            if (invCurrentFilters.location && d.location !== invCurrentFilters.location) return false;
+            if (invCurrentFilters.department && d.department !== invCurrentFilters.department) return false;
+            if (invCurrentFilters.costCenter && d.costCenter !== invCurrentFilters.costCenter) return false;
+            return true;
+        }).map(d => JSON.parse(JSON.stringify(d)));
+
+        if (invCurrentFilters.month) {
+            adjustDetailsForSelectedMonth(filtered, invCurrentFilters.month);
+        }
+
+        const aggregated = buildAggregatedDataset(filtered);
+        updateInvestmentsDashboard(aggregated);
+    }
+
+    function buildQuarterlyFromMonthly(monthlyData) {
+        const quarters = [
+            { name: 'Q1', months: [1,2,3] },
+            { name: 'Q2', months: [4,5,6] },
+            { name: 'Q3', months: [7,8,9] },
+            { name: 'Q4', months: [10,11,12] }
+        ];
+
+        return quarters.map(q => {
+            let budget = 0;
+            let executed = 0;
+            q.months.forEach(m => {
+                const md = monthlyData.find(x => x.month === m);
+                if (md) {
+                    budget += Number(md.budget_amount || 0);
+                    executed += Number(md.executed_amount || 0);
+                }
+            });
+            return {
+                quarterName: q.name,
+                budgetAmount: budget,
+                executedAmount: executed
+            };
+        });
+    }
+
+    function updateInvestmentsDashboard(data) {
+        const totalBudget = data.total_budget || 0;
+        const totalExecuted = data.total_executed || 0;
+        const totalVariance = data.total_variance || 0;
+        const variancePct = data.variance_percentage || 0;
+
+        // KPI
+        document.getElementById('invTotalBudgetCompact').textContent = formatCompact(totalBudget);
+        document.getElementById('invTotalBudget').textContent = formatCurrency(totalBudget);
+        document.getElementById('invTotalBudgetUSD').textContent = formatCurrency(convertToUSD(totalBudget), 'USD');
+
+        document.getElementById('invTotalExecutedCompact').textContent = formatCompact(totalExecuted);
+        document.getElementById('invTotalExecuted').textContent = formatCurrency(totalExecuted);
+        document.getElementById('invTotalExecutedUSD').textContent = formatCurrency(convertToUSD(totalExecuted), 'USD');
+
+        const varianceClass = totalVariance >= 0 ? 'positive-variance' : 'negative-variance';
+
+        document.getElementById('invTotalVarianceCompact').textContent = formatCompact(totalVariance);
+        const vEl = document.getElementById('invTotalVariance');
+        const vUsdEl = document.getElementById('invTotalVarianceUSD');
+        const vPctEl = document.getElementById('invVariancePercentage');
+
+        vEl.textContent = formatCurrency(totalVariance);
+        vUsdEl.textContent = formatCurrency(convertToUSD(totalVariance), 'USD');
+        vPctEl.textContent = `${variancePct.toFixed(2)}%`;
+
+        vEl.className = `kpi-value ${varianceClass}`;
+        vUsdEl.className = `kpi-value-usd ${varianceClass}`;
+        vPctEl.className = `kpi-percentage ${varianceClass}`;
+
+        // Gauge basado en totales
+        const gaugeData = {
+            approvedCapex: totalBudget,
+            executedAmount: totalExecuted,
+            executionPercentage: totalBudget > 0 ? (totalExecuted / totalBudget) * 100 : 0
+        };
+        updateInvestmentsGaugeChart(gaugeData);
+
+        // Trimestral basado en monthly_data
+        const quarterlyData = buildQuarterlyFromMonthly(data.monthly_data || []);
+        updateInvestmentsQuarterlyChart(quarterlyData);
+
+        // Tabla / totales
+        invAllDetails = data.expense_details || [];
+        applyInvSorting();
+        applyInvPagination();
+        renderInvTable();
+        renderInvMonthlyTotals(invAllDetails);
+    }
+
+    function updateInvestmentsGaugeChart(gaugeData) {
+        const ctx = document.getElementById('invGaugeChart').getContext('2d');
+        if (invGaugeChart) invGaugeChart.destroy();
+
+        document.getElementById('invApprovedCapex').textContent = formatCurrency(gaugeData.approvedCapex);
+        document.getElementById('invExecutedCapex').textContent = formatCurrency(gaugeData.executedAmount);
+        document.getElementById('invExecutionPercentage').textContent = gaugeData.executionPercentage.toFixed(1) + '%';
+
+        const percent = gaugeData.executionPercentage;
+        invGaugeChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [percent, Math.max(0, 100 - percent)],
+                    backgroundColor: ['#E81D2C', '#e0e0e0'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '70%',
+                circumference: 180,
+                rotation: 270,
+                animation: { animateRotate: true, duration: 1500 },
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+    }
+
+    function updateInvestmentsQuarterlyChart(data) {
+        const ctx = document.getElementById('invQuarterlyChart').getContext('2d');
+        if (invQuarterlyChart) invQuarterlyChart.destroy();
+
+        invQuarterlyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.map(q => q.quarterName),
+                datasets: [
+                    { label: 'Presupuestado', data: data.map(q => q.budgetAmount), backgroundColor: '#3E171B' },
+                    { label: 'Invertido', data: data.map(q => q.executedAmount), backgroundColor: '#A1CE5E' }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    function applyInvSorting() {
+        const field = invSortField;
+        const direction = invSortDirection;
+
+        invAllDetails.sort((a, b) => {
+            const av = Number(a[field] || 0);
+            const bv = Number(b[field] || 0);
+
+            if (direction === 'asc') {
+                return av - bv;
+            } else {
+                return bv - av;
+            }
+        });
+    }
+
+    function applyInvPagination() {
+        invPageSize = parseInt(document.getElementById('invPageSize').value) || 10;
+        invTotalPages = Math.max(1, Math.ceil(invAllDetails.length / invPageSize));
+        if (invCurrentPage > invTotalPages) invCurrentPage = invTotalPages;
+
+        const start = (invCurrentPage - 1) * invPageSize;
+        const end = start + invPageSize;
+        invPagedDetails = invAllDetails.slice(start, end);
+
+        const summary = document.getElementById('invTableSummary');
+        const from = invAllDetails.length === 0 ? 0 : start + 1;
+        const to = Math.min(end, invAllDetails.length);
+
+        summary.textContent = `Mostrando ${from}-${to} de ${invAllDetails.length} inversiones`;
+        document.getElementById('invCurrentPageLabel').textContent = `${invCurrentPage} / ${invTotalPages}`;
+    }
+
+    function buildDetailInnerTableInv(e) {
+        const monthly = e.monthly_data || [];
+        let rowsHtml = '';
+        let totalBudget = 0;
+        let totalExecuted = 0;
+
+        for (let i = 0; i < MONTHS.length; i++) {
+            const m = MONTHS[i];
+            const md = monthly.find(x => x.month === m.month) || {
+                month: m.month,
+                month_name: m.name,
+                budget_amount: 0,
+                executed_amount: 0
+            };
+
+            const b = Number(md.budget_amount || 0);
+            const ex = Number(md.executed_amount || 0);
+            const varMonth = b - ex;
+            const varPctMonth = b > 0 ? (varMonth / b) * 100 : 0;
+            const varianceClass = varMonth >= 0 ? 'positive-variance' : 'negative-variance';
+
+            totalBudget += b;
+            totalExecuted += ex;
+
+            rowsHtml += `
+                <tr>
+                    <td>${m.name}</td>
+                    <td class="text-end">${formatCurrency(b)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(b), 'USD')}</td>
+                    <td class="text-end">${formatCurrency(ex)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(ex), 'USD')}</td>
+                    <td class="text-end ${varianceClass}">${formatCurrency(varMonth)} (${varPctMonth.toFixed(1)}%)</td>
+                </tr>
+            `;
+        }
+
+        const totalVar = totalBudget - totalExecuted;
+        const totalVarPct = totalBudget > 0 ? (totalVar / totalBudget) * 100 : 0;
+        const totalVarClass = totalVar >= 0 ? 'positive-variance' : 'negative-variance';
+
+        rowsHtml += `
+            <tr class="fw-bold">
+                <td>Total año</td>
+                <td class="text-end">${formatCurrency(totalBudget)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalBudget), 'USD')}</td>
+                <td class="text-end">${formatCurrency(totalExecuted)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalExecuted), 'USD')}</td>
+                <td class="text-end ${totalVarClass}">${formatCurrency(totalVar)} (${totalVarPct.toFixed(1)}%)</td>
+            </tr>
+        `;
+
+        return `
+            <div class="table-responsive">
+                <table class="table table-sm detail-inner-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th class="text-end">Ppto (GTQ)</th>
+                            <th class="text-end">Ppto (USD)</th>
+                            <th class="text-end">Ejec (GTQ)</th>
+                            <th class="text-end">Ejec (USD)</th>
+                            <th class="text-end">Variación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function renderInvTable() {
+        const thead = document.getElementById('invTableHeaders');
+        const tbody = document.getElementById('investmentsTableBody');
+
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        thead.innerHTML = `
+            <tr>
+                <th style="width:40px;"></th>
+                <th>Código</th>
+                <th>Proyecto / Inversión</th>
+                <th>Comentario</th>
+                <th class="text-end">Total Ppto (GTQ)</th>
+                <th class="text-end">Total Ppto (USD)</th>
+                <th class="text-end">Total Ejec (GTQ)</th>
+                <th class="text-end">Total Ejec (USD)</th>
+                <th class="text-end">Variación</th>
+                <th class="text-end">Variación %</th>
+            </tr>`;
+
+        invPagedDetails.forEach(e => {
+            const safeCodeId = (e.investment_code || '').replace(/[^a-zA-Z0-9]/g, '_');
+            const detailRowId = `inv_detail_${safeCodeId}`;
+
+            const totalBudget = Number(e.total_budget_amount || 0);
+            const totalExecuted = Number(e.total_executed_amount || 0);
+            const variance = Number(e.absolute_variance || 0);
+            const variancePct = Number(e.variance_percentage || 0);
+
+            const varianceClass = variance >= 0 ? 'positive-variance' : 'negative-variance';
+
+            const rowHtml = `
+                <tr class="summary-row">
+                    <td class="text-center">
+                        <button type="button" class="group-toggle-btn" data-target="${detailRowId}" aria-label="Ver detalle">
+                            +
+                        </button>
+                    </td>
+                    <td>${e.investment_code}</td>
+                    <td>${e.investment_name}</td>
+                    <td>${e.comment || ''}</td>
+                    <td class="text-end"><strong>${formatCurrency(totalBudget)}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(convertToUSD(totalBudget), 'USD')}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(totalExecuted)}</strong></td>
+                    <td class="text-end"><strong>${formatCurrency(convertToUSD(totalExecuted), 'USD')}</strong></td>
+                    <td class="text-end ${varianceClass}"><strong>${formatCurrency(variance)}</strong></td>
+                    <td class="text-end ${varianceClass}"><strong>${variancePct.toFixed(1)}%</strong></td>
+                </tr>
+                <tr class="detail-row" id="${detailRowId}" style="display:none;">
+                    <td colspan="10">
+                        ${buildDetailInnerTableInv(e)}
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+    }
+
+    function renderInvMonthlyTotals(details) {
+        const container = document.getElementById('invMonthlyTotalsContainer');
+        container.innerHTML = '';
+
+        if (!details || details.length === 0) return;
+
+        const monthlyTotals = [];
+        for (let i = 0; i < MONTHS.length; i++) {
+            const m = MONTHS[i];
+            monthlyTotals.push({ month: m.month, name: m.name, budget: 0, executed: 0 });
+        }
+
+        details.forEach(e => {
+            (e.monthly_data || []).forEach(md => {
+                const idx = md.month - 1;
+                if (idx >= 0 && idx < monthlyTotals.length) {
+                    monthlyTotals[idx].budget += Number(md.budget_amount || 0);
+                    monthlyTotals[idx].executed += Number(md.executed_amount || 0);
+                }
+            });
+        });
+
+        let rowsHtml = '';
+        monthlyTotals.forEach(mt => {
+            const varMonth = mt.budget - mt.executed;
+            const varPct = mt.budget > 0 ? (varMonth / mt.budget) * 100 : 0;
+            const varClass = varMonth >= 0 ? 'positive-variance' : 'negative-variance';
+
+            rowsHtml += `
+                <tr>
+                    <td>${mt.name}</td>
+                    <td class="text-end">${formatCurrency(mt.budget)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(mt.budget), 'USD')}</td>
+                    <td class="text-end">${formatCurrency(mt.executed)}</td>
+                    <td class="text-end">${formatCurrency(convertToUSD(mt.executed), 'USD')}</td>
+                    <td class="text-end ${varClass}">${formatCurrency(varMonth)} (${varPct.toFixed(1)}%)</td>
+                </tr>
+            `;
+        });
+
+        const totalsBudget = monthlyTotals.reduce((s, x) => s + x.budget, 0);
+        const totalsExecuted = monthlyTotals.reduce((s, x) => s + x.executed, 0);
+        const totalsVar = totalsBudget - totalsExecuted;
+        const totalsVarPct = totalsBudget > 0 ? (totalsVar / totalsBudget) * 100 : 0;
+        const totalsVarClass = totalsVar >= 0 ? 'positive-variance' : 'negative-variance';
+
+        rowsHtml += `
+            <tr class="fw-bold">
+                <td>Total</td>
+                <td class="text-end">${formatCurrency(totalsBudget)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalsBudget), 'USD')}</td>
+                <td class="text-end">${formatCurrency(totalsExecuted)}</td>
+                <td class="text-end">${formatCurrency(convertToUSD(totalsExecuted), 'USD')}</td>
+                <td class="text-end ${totalsVarClass}">${formatCurrency(totalsVar)} (${totalsVarPct.toFixed(1)}%)</td>
+            </tr>
+        `;
+
+        container.innerHTML = `
+            <div class="totals-section">
+                <div class="totals-section-title">Totales generales de inversiones por mes</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead style="background-color:#3E171B;color:#fff;">
+                            <tr>
+                                <th>Mes</th>
+                                <th class="text-end">Ppto (GTQ)</th>
+                                <th class="text-end">Ppto (USD)</th>
+                                <th class="text-end">Ejec (GTQ)</th>
+                                <th class="text-end">Ejec (USD)</th>
+                                <th class="text-end">Variación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function exportInvestmentsToExcel() {
+        const table = document.getElementById('investmentsTable');
+        const wb = XLSX.utils.table_to_book(table, { sheet: "Inversiones" });
+        XLSX.writeFile(wb, `Dashboard_Inversiones_${invCurrentFilters.year}.xlsx`);
+    }
+
+    /* ===================== SELECTOR TIPO (GASTOS / INVERSIONES) ===================== */
+
+    function updateDashboardType() {
+        const type = document.getElementById('dashboardTypeSelect').value;
+        const gastos = document.getElementById('dashboardGastos');
+        const inv = document.getElementById('dashboardInversiones');
+
+        if (type === 'gastos') {
+            gastos.style.display = 'block';
+            inv.style.display = 'none';
+        } else {
+            gastos.style.display = 'none';
+            inv.style.display = 'block';
+        }
+    }
+
+    /* ===================== INIT DOM ===================== */
+    document.addEventListener('DOMContentLoaded', () => {
+        // Gastos
+        populateYears();
+        populateFiltersFromData();
+        loadDashboardData();
+
+        document.getElementById('viewToggle').addEventListener('change', toggleView);
+
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            currentFilters.year = parseInt(document.getElementById('yearFilter').value) || new Date().getFullYear();
+            currentFilters.month = document.getElementById('monthFilter').value
+                ? parseInt(document.getElementById('monthFilter').value)
+                : null;
+            currentFilters.classification = document.getElementById('classificationFilter').value;
+            currentFilters.country = document.getElementById('countryFilter').value;
+            currentFilters.company = document.getElementById('companyFilter').value;
+            currentFilters.segment = document.getElementById('segmentFilter').value;
+            currentFilters.location = document.getElementById('locationFilter').value;
+            currentFilters.department = document.getElementById('departmentFilter').value;
+            currentFilters.costCenter = document.getElementById('costCenterFilter').value;
+
+            currentPage = 1;
+            loadDashboardData();
+        });
+
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.querySelectorAll('#filtersModal select').forEach(s => s.selectedIndex = 0);
+            populateYears();
+            currentFilters = {
+                year: parseInt(document.getElementById('yearFilter').value) || new Date().getFullYear(),
+                month: null,
+                classification: '',
+                country: '',
+                company: '',
+                segment: '',
+                location: '',
+                department: '',
+                costCenter: ''
+            };
+            currentPage = 1;
+            loadDashboardData();
+        });
+
+        document.getElementById('exportTable').addEventListener('click', exportToExcel);
+
+        document.getElementById('openFiltersBtn').addEventListener('click', () => {
+            const modal = new bootstrap.Modal(document.getElementById('filtersModal'));
+            modal.show();
+        });
+
+        document.getElementById('syncSapData').addEventListener('click', () => {
+            alert('Simulación: sincronización de datos de gastos ejecutados con SAP / fuentes externas.');
+        });
+
+        document.getElementById('pageSize').addEventListener('change', () => {
+            currentPage = 1;
+            applyPagination();
+            renderTable();
+        });
+
+        document.getElementById('prevPageBtn').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                applyPagination();
+                renderTable();
+            }
+        });
+
+        document.getElementById('nextPageBtn').addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                applyPagination();
+                renderTable();
+            }
+        });
+
+        document.getElementById('sortField').addEventListener('change', (e) => {
+            sortField = e.target.value;
+            applySorting();
+            applyPagination();
+            renderTable();
+        });
+
+        document.getElementById('sortDirectionBtn').addEventListener('click', () => {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            document.getElementById('sortDirectionBtn').textContent = sortDirection === 'asc' ? '↑' : '↓';
+            applySorting();
+            applyPagination();
+            renderTable();
+        });
+
+        document.getElementById('expensesTableBody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.group-toggle-btn');
+            if (!btn) return;
+            const targetId = btn.getAttribute('data-target');
+            const row = document.getElementById(targetId);
+            if (!row) return;
+
+            const isHidden = row.style.display === 'none' || row.style.display === '';
+            row.style.display = isHidden ? 'table-row' : 'none';
+            btn.textContent = isHidden ? '−' : '+';
+        });
+
+        document.getElementById('chartFullscreenBtn').addEventListener('click', toggleChartFullscreen);
+        document.getElementById('chartOverlay').addEventListener('click', toggleChartFullscreen);
+
+        // Inversiones
+        populateInvYears();
+        populateInvFiltersFromData();
+        loadInvestmentsDashboardData();
+
+        document.getElementById('applyFiltersInv').addEventListener('click', () => {
+            invCurrentFilters.year = parseInt(document.getElementById('invYearFilter').value) || new Date().getFullYear();
+            invCurrentFilters.month = document.getElementById('invMonthFilter').value
+                ? parseInt(document.getElementById('invMonthFilter').value)
+                : null;
+            invCurrentFilters.classification = document.getElementById('invClassificationFilter').value;
+            invCurrentFilters.country = document.getElementById('invCountryFilter').value;
+            invCurrentFilters.company = document.getElementById('invCompanyFilter').value;
+            invCurrentFilters.segment = document.getElementById('invSegmentFilter').value;
+            invCurrentFilters.location = document.getElementById('invLocationFilter').value;
+            invCurrentFilters.department = document.getElementById('invDepartmentFilter').value;
+            invCurrentFilters.costCenter = document.getElementById('invCostCenterFilter').value;
+
+            invCurrentPage = 1;
+            loadInvestmentsDashboardData();
+        });
+
+        document.getElementById('invClearFilters').addEventListener('click', () => {
+            document.querySelectorAll('#filtersModalInv select').forEach(s => s.selectedIndex = 0);
+            populateInvYears();
+            invCurrentFilters = {
+                year: parseInt(document.getElementById('invYearFilter').value) || new Date().getFullYear(),
+                month: null,
+                classification: '',
+                country: '',
+                company: '',
+                segment: '',
+                location: '',
+                department: '',
+                costCenter: ''
+            };
+            invCurrentPage = 1;
+            loadInvestmentsDashboardData();
+        });
+
+        document.getElementById('invPageSize').addEventListener('change', () => {
+            invCurrentPage = 1;
+            applyInvPagination();
+            renderInvTable();
+        });
+
+        document.getElementById('invPrevPageBtn').addEventListener('click', () => {
+            if (invCurrentPage > 1) {
+                invCurrentPage--;
+                applyInvPagination();
+                renderInvTable();
+            }
+        });
+
+        document.getElementById('invNextPageBtn').addEventListener('click', () => {
+            if (invCurrentPage < invTotalPages) {
+                invCurrentPage++;
+                applyInvPagination();
+                renderInvTable();
+            }
+        });
+
+        document.getElementById('invSortField').addEventListener('change', (e) => {
+            invSortField = e.target.value;
+            applyInvSorting();
+            applyInvPagination();
+            renderInvTable();
+        });
+
+        document.getElementById('invSortDirectionBtn').addEventListener('click', () => {
+            invSortDirection = invSortDirection === 'asc' ? 'desc' : 'asc';
+            document.getElementById('invSortDirectionBtn').textContent = invSortDirection === 'asc' ? '↑' : '↓';
+            applyInvSorting();
+            applyInvPagination();
+            renderInvTable();
+        });
+
+        document.getElementById('investmentsTableBody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.group-toggle-btn');
+            if (!btn) return;
+            const targetId = btn.getAttribute('data-target');
+            const row = document.getElementById(targetId);
+            if (!row) return;
+
+            const isHidden = row.style.display === 'none' || row.style.display === '';
+            row.style.display = isHidden ? 'table-row' : 'none';
+            btn.textContent = isHidden ? '−' : '+';
+        });
+
+        document.getElementById('exportInvestmentsTable').addEventListener('click', exportInvestmentsToExcel);
+
+        document.getElementById('syncSapDataInv').addEventListener('click', () => {
+            alert('Simulación: sincronización de datos de inversiones con SAP / fuentes externas.');
+        });
+
+        // Selector tipo
+        const sel = document.getElementById('dashboardTypeSelect');
+        sel.addEventListener('change', updateDashboardType);
+        updateDashboardType();
+    });
 </script>
 </body>
 </html>
